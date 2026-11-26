@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, priority_badge, progress_mini with context %}
+{% block title %}My complaints{% endblock %}
+{% block page_title %}My complaints{% endblock %}
+{% block top_actions %}<a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i>New</a>{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body border-bottom filter-bar">
+    <form class="row g-2" method="get">
+      <div class="col-md-5"><input class="form-control" name="q" value="{{ search }}" placeholder="Search complaint ID or title"></div>
+      <div class="col-md-4"><select class="form-select" name="status"><option value="">All statuses</option>
+        {% for s in ['Submitted','Under Verification','Assigned','In Progress','Resolved','Rejected'] %}<option {% if s == status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+      <div class="col-md-3 d-flex gap-2"><button class="btn btn-teal flex-fill"><i class="bi bi-search me-1"></i>Filter</button><a href="{{ url_for('citizen.my_complaints') }}" class="btn btn-light">Reset</a></div>
+    </form>
+  </div>
+  {% if complaints %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Department</th><th>Priority</th><th>Status</th><th>Progress / expected by</th></tr></thead>
+      <tbody>
+      {% for c in complaints %}
+        <tr>
+          <td><a class="code" href="{{ url_for('citizen.track', code=c.complaint_code) }}">{{ c.complaint_code }}</a></td>
+          <td class="text-truncate" style="max-width:240px">{{ c.title }}</td>
+          <td>{{ c.effective_category.name if c.effective_category else '-' }}</td>
+          <td class="small">{{ c.department.name if c.department else ('Awaiting verification' if c.status == 'Under Verification' else '-') }}</td>
+          <td>{{ priority_badge(c.priority) }}</td>
+          <td>{{ status_badge(c.status) }}</td>
+          <td>{{ progress_mini(c) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<div class="empty-state"><i class="bi bi-search"></i>No complaints match.</div>{% endif %}
+</div>
+{% endblock %}

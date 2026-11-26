@@ -1,0 +1,9 @@
+{
+  "labels": [
+    "Garbage",
+    "Road/Pothole",
+    "Traffic Signal"
+  ],
+  "version": "cnn_mobilenetv2_v1",
+  "input": "RGB 224x224 float [0,255], median 3x3"
+}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}All complaints{% endblock %}
+{% block page_title %}All complaints <span class="badge text-bg-light">{{ complaints|length }}</span>{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body border-bottom filter-bar">{% include "partials/_filters.html" %}</div>
+  {% set detail_ep = 'admin.complaint_detail' %}{% set show_dept = true %}
+  {% include "partials/_complaint_table.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{
+  "labels": [
+    "Drainage",
+    "Electrical Hazard",
+    "Fallen Tree",
+    "Garbage",
+    "Other",
+    "Road/Pothole",
+    "Streetlight",
+    "Traffic Signal",
+    "Water Leakage/Supply"
+  ],
+  "model": "logreg",
+  "version": "text_model_v1"
+}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import stat, status_badge, priority_badge with context %}
+{% block title %}Admin dashboard{% endblock %}
+{% block page_title %}Admin dashboard{% endblock %}
+{% block top_actions %}
+  {% if scale > 1 %}<span class="badge text-bg-warning" data-bs-toggle="tooltip" title="SLA_TIME_SCALE={{ scale|int }}: one SLA hour passes in {{ (60/scale)|round(1) }} real minute(s)">Demo SLA ×{{ scale|int }}</span>{% endif %}
+  <form method="post" action="{{ url_for('admin.run_sla') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Run SLA check</button></form>
+{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-md-4 col-xl-2">{{ stat('bi-collection', 'blue', t.total, 'Total complaints', url_for('admin.complaints', status='')) }}</div>
+  <div class="col-6 col-md-4 col-xl-2">{{ stat('bi-hourglass-split', 'amber', t.open, 'Pending (open)', url_for('admin.complaints')) }}</div>
+  <div class="col-6 col-md-4 col-xl-2">{{ stat('bi-check2-circle', 'green', t.resolved, 'Resolved', url_for('admin.complaints', status='Resolved')) }}</div>
+  <div class="col-6 col-md-4 col-xl-2">{{ stat('bi-alarm', 'red', t.overdue, 'Overdue', url_for('admin.complaints', overdue=1)) }}</div>
+  <div class="col-6 col-md-4 col-xl-2">{{ stat('bi-shield-check', 'purple', t.in_review, 'Awaiting review', url_for('admin.review_queue')) }}</div>
+  <div class="col-6 col-md-4 col-xl-2">{{ stat('bi-files', 'gray', t.duplicates_pending, 'Possible duplicates', url_for('admin.duplicates')) }}</div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card"><div class="card-header">Complaints by category</div><div class="card-body"><div class="chart-box"><canvas id="chCategory"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Complaints by department (current assignment)</div><div class="card-body"><div class="chart-box"><canvas id="chDept"></canvas></div></div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card"><div class="card-header">By priority</div><div class="card-body"><div class="chart-box"><canvas id="chPriority"></canvas></div></div></div></div>
+  <div class="col-md-6 col-lg-3"><div class="card"><div class="card-header">By status</div><div class="card-body"><div class="chart-box"><canvas id="chStatus"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Complaints over time (last 30 days)</div><div class="card-body"><div class="chart-box"><canvas id="chTime"></canvas></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">Average resolution time per department (hours)</div><div class="card-body"><div class="chart-box"><canvas id="chRes"></canvas></div><div class="small text-muted" id="resEmpty"></div></div></div></div>
+  <div class="col-lg-6"><div class="card"><div class="card-header">AI fusion mode &amp; confidence distribution</div><div class="card-body"><div class="row"><div class="col-5"><div class="chart-box"><canvas id="chMode"></canvas></div></div><div class="col-7"><div class="chart-box"><canvas id="chConf"></canvas></div></div></div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header d-flex">Manual review queue<a class="ms-auto small fw-normal" href="{{ url_for('admin.review_queue') }}">Open queue</a></div>
+      {% if review %}<ul class="list-group list-group-flush">{% for c in review %}
+        <li class="list-group-item d-flex align-items-center gap-2"><a class="code" href="{{ url_for('admin.review', code=c.complaint_code) }}">{{ c.complaint_code }}</a>
+          <span class="small text-truncate">{{ c.fused_category.name if c.fused_category else '-' }} · {{ c.fused_confidence|pct }}</span>
+          <span class="ms-auto badge text-bg-warning">{{ c.review_reason }}</span>{{ priority_badge(c.priority) }}</li>{% endfor %}</ul>
+      {% else %}<div class="empty-state"><i class="bi bi-check2-all"></i>Nothing waiting for review.</div>{% endif %}
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card h-100"><div class="card-header d-flex text-danger">Overdue complaints<a class="ms-auto small fw-normal" href="{{ url_for('admin.escalations') }}">Escalation history</a></div>
+      {% if overdue %}<ul class="list-group list-group-flush">{% for c in overdue %}
+        <li class="list-group-item d-flex align-items-center gap-2"><a class="code" href="{{ url_for('admin.complaint_detail', code=c.complaint_code) }}">{{ c.complaint_code }}</a>
+          <span class="small text-truncate">{{ c.department.code if c.department else '-' }} · due {{ c.due_at|ago }}</span>
+          <span class="ms-auto badge text-bg-danger">Level {{ c.escalation_level }}</span>{{ priority_badge(c.priority) }}</li>{% endfor %}</ul>
+      {% else %}<div class="empty-state"><i class="bi bi-emoji-smile"></i>No overdue complaints.</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+<script>
+(async function () {
+  const r = await fetch("{{ url_for('api.api_stats') }}"); const s = await r.json();
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily; Chart.defaults.font.size = 11; Chart.defaults.color = "#475467";
+  const PAL = ["#1a56db", "#0f9d8a", "#7e3af2", "#e3a008", "#e02424", "#0694a2", "#ff8a4c", "#31c48d", "#9ca3af"];
+  const PRI = { Critical: "#dc2626", High: "#f97316", Medium: "#eab308", Low: "#22c55e" };
+  const ST = { "Submitted": "#9ca3af", "Under Verification": "#eab308", "Assigned": "#06b6d4", "In Progress": "#2563eb", "Resolved": "#16a34a", "Rejected": "#374151" };
+  const base = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+  const bar = (id, obj, color, horizontal) => new Chart(document.getElementById(id), { type: "bar",
+    data: { labels: Object.keys(obj), datasets: [{ data: Object.values(obj), backgroundColor: color, borderRadius: 5, maxBarThickness: 34 }] },
+    options: { ...base, indexAxis: horizontal ? "y" : "x", scales: { x: { grid: { display: !horizontal }, ticks: { precision: 0 } }, y: { grid: { display: horizontal ? false : true }, ticks: { precision: 0 } } } } });
+  const donut = (id, obj, colors) => new Chart(document.getElementById(id), { type: "doughnut",
+    data: { labels: Object.keys(obj), datasets: [{ data: Object.values(obj), backgroundColor: colors, borderWidth: 2 }] },
+    options: { ...base, cutout: "62%", plugins: { legend: { display: true, position: "bottom", labels: { boxWidth: 10, padding: 8 } } } } });
+  bar("chCategory", s.by_category, PAL, true);
+  bar("chDept", s.by_department, "#0f9d8a", true);
+  donut("chPriority", s.by_priority, Object.keys(s.by_priority).map((k) => PRI[k]));
+  donut("chStatus", s.by_status, Object.keys(s.by_status).map((k) => ST[k]));
+  new Chart(document.getElementById("chTime"), { type: "line", data: { labels: Object.keys(s.over_time),
+    datasets: [{ data: Object.values(s.over_time), borderColor: "#1a56db", backgroundColor: "rgba(26,86,219,.12)", fill: true, tension: .3, pointRadius: 2 }] },
+    options: { ...base, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
+  if (Object.keys(s.avg_resolution_hours).length) bar("chRes", s.avg_resolution_hours, "#7e3af2", true);
+  else document.getElementById("resEmpty").textContent = "No resolved complaints yet.";
+  donut("chMode", s.fusion_modes, PAL);
+  bar("chConf", s.confidence_hist, "#0694a2", false);
+})();
+</script>
+{% endblock %}

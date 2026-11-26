@@ -1,0 +1,33 @@
+== logreg | TEST (template split) ==
+                      precision    recall  f1-score   support
+
+        Road/Pothole      0.745     0.921     0.824        38
+             Garbage      0.780     0.842     0.810        38
+            Drainage      0.793     0.605     0.687        38
+Water Leakage/Supply      0.809     1.000     0.894        38
+         Streetlight      0.950     1.000     0.974        38
+         Fallen Tree      0.974     1.000     0.987        38
+   Electrical Hazard      0.718     0.737     0.727        38
+      Traffic Signal      0.927     1.000     0.962        38
+               Other      0.947     0.474     0.632        38
+
+            accuracy                          0.842       342
+           macro avg      0.849     0.842     0.833       342
+        weighted avg      0.849     0.842     0.833       342
+
+== logreg | HAND-WRITTEN (out-of-template) ==
+                      precision    recall  f1-score   support
+
+        Road/Pothole      1.000     0.833     0.909        12
+             Garbage      1.000     0.833     0.909        12
+            Drainage      0.833     0.833     0.833        12
+Water Leakage/Supply      0.917     0.917     0.917        12
+         Streetlight      0.846     0.917     0.880        12
+         Fallen Tree      0.923     1.000     0.960        12
+   Electrical Hazard      0.857     1.000     0.923        12
+      Traffic Signal      0.857     1.000     0.923        12
+               Other      0.900     0.750     0.818        12
+
+            accuracy                          0.898       108
+           macro avg      0.904     0.898     0.897       108
+        weighted avg      0.904     0.898     0.897       108

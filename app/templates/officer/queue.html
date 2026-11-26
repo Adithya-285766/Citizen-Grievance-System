@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import stat with context %}
+{% block title %}Department queue{% endblock %}
+{% block page_title %}{{ current_user.department.name if current_user.department else 'Department' }} · queue{% endblock %}
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-xl">{{ stat('bi-inbox', 'blue', stats.assigned, 'Assigned', url_for('officer.queue', status='Assigned')) }}</div>
+  <div class="col-6 col-xl">{{ stat('bi-tools', 'purple', stats.in_progress, 'In progress', url_for('officer.queue', status='In Progress')) }}</div>
+  <div class="col-6 col-xl">{{ stat('bi-person-check', 'teal', stats.mine, 'Assigned to me') }}</div>
+  <div class="col-6 col-xl">{{ stat('bi-alarm', 'red', stats.overdue, 'Overdue', url_for('officer.queue', overdue=1)) }}</div>
+  <div class="col-6 col-xl">{{ stat('bi-check2-circle', 'green', stats.resolved, 'Resolved', url_for('officer.queue', status='Resolved')) }}</div>
+</div>
+<div class="card">
+  <div class="card-body border-bottom filter-bar">{% include "partials/_filters.html" %}</div>
+  {% set detail_ep = 'officer.detail' %}{% set show_dept = false %}
+  {% include "partials/_complaint_table.html" %}
+  <div class="card-body small text-muted border-top">Sorted by priority, then due date. Red edge = overdue (simulated SLA).</div>
+</div>
+{% endblock %}

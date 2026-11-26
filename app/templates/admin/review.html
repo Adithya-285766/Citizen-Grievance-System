@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import priority_badge, location, timeline with context %}
+{% block title %}Review {{ c.complaint_code }}{% endblock %}
+{% block page_title %}Review <span class="code">{{ c.complaint_code }}</span>{% endblock %}
+{% block top_actions %}<a href="{{ url_for('admin.review_queue') }}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Queue</a>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card mb-3"><div class="card-body">
+      <div class="alert alert-warning py-2 small"><i class="bi bi-shield-exclamation me-1"></i><strong>{{ c.review_reason }}</strong> - {{ reason_text(c.review_reason) }}</div>
+      <h5 class="fw-semibold">{{ c.title }}</h5>
+      <p style="white-space:pre-line">{{ c.description }}</p>
+      <dl class="row kv mb-0">
+        <div class="col-12"><dt>Location</dt><dd>{{ location(c) }}</dd></div>
+        <div class="col-sm-6"><dt>Priority</dt><dd>{{ priority_badge(c.priority) }}</dd></div>
+        <div class="col-sm-6"><dt>Submitted</dt><dd>{{ c.created_at|dt }}</dd></div>
+        <div class="col-12"><dt>Priority reason</dt><dd class="small">{{ c.priority_reason }}</dd></div>
+      </dl>
+      {% if c.image_path %}<img src="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" class="photo-thumb mt-2" alt="Complaint photo">{% endif %}
+    </div></div>
+
+    <div class="card">
+      <div class="card-header"><i class="bi bi-person-check me-2 text-teal"></i>Verification decision</div>
+      <div class="card-body">
+        <form method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="row g-2 mb-2">
+            <div class="col-md-6"><label class="form-label">Category</label>
+              <select name="category" class="form-select">{% for cat in categories %}
+                <option value="{{ cat.name }}" {% if c.fused_category and cat.category_id == c.fused_category.category_id %}selected{% endif %}>{{ cat.name }} → {{ cat.department.code }}</option>{% endfor %}</select>
+              <div class="form-text">Corrected labels are stored for future retraining.</div></div>
+            <div class="col-md-6"><label class="form-label">Remark / reason</label><input name="remark" class="form-control" placeholder="Mandatory for rejection"></div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <button name="action" value="confirm" class="btn btn-success" data-confirm="Confirm the AI category '{{ c.fused_category.name if c.fused_category else '' }}' and route the complaint?"><i class="bi bi-check2 me-1"></i>Confirm AI category</button>
+            <button name="action" value="correct" class="btn btn-primary" data-confirm="Route using the selected category?"><i class="bi bi-pencil me-1"></i>Correct &amp; route</button>
+            <button name="action" value="reject" class="btn btn-outline-danger ms-auto" data-confirm="Reject this complaint? The remark is shown to the citizen."><i class="bi bi-x me-1"></i>Reject</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    {% include "partials/_ai_panel.html" %}
+    {% if c.duplicate_flags %}<div class="card mb-3"><div class="card-header">Possible duplicates</div><ul class="list-group list-group-flush small">
+      {% for f in c.duplicate_flags %}<li class="list-group-item">{{ f.matched.complaint_code }} · sim {{ f.text_similarity|pct }} · {{ f.distance_m|round(0)|int }} m · {{ f.flag_status }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="card"><div class="card-header">Timeline</div><div class="card-body">{{ timeline(c) }}</div></div>
+  </div>
+</div>
+{% endblock %}

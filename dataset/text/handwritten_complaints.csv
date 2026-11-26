@@ -1,0 +1,109 @@
+complaint_text,category,source_type
+"My scooter's front wheel went straight into a pit on the way to office, the whole stretch near Silk Board needs relaying",Road/Pothole,synthetic_handwritten
+"Road near our colony has become like a village mud path after the rains, holes everywhere",Road/Pothole,synthetic_handwritten
+"BWSSB dug the road for pipe work 2 months back and left it open, nobody closed it",Road/Pothole,synthetic_handwritten
+"potholes on the flyover ramp, very dangerous for bikes at night",Road/Pothole,synthetic_handwritten
+"The surface of the main road has worn off completely and stones are coming out",Road/Pothole,synthetic_handwritten
+"A part of the road sank near the bus depot, there is a hole about 2 feet deep",Road/Pothole,synthetic_handwritten
+"Cracks and depressions all along the 80 feet road, my car suspension got damaged",Road/Pothole,synthetic_handwritten
+"please patch the road in front of the school gate, kids trip over the broken tar",Road/Pothole,synthetic_handwritten
+"huge pits after metro work, auto drivers refuse to enter our street",Road/Pothole,synthetic_handwritten
+"road is totally damaged, can't drive even at 10 kmph",Road/Pothole,synthetic_handwritten
+"The hump near the junction is broken and has sharp edges sticking out",Road/Pothole,synthetic_handwritten
+"Whole stretch is full of craters, ambulance took 20 minutes extra",Road/Pothole,synthetic_handwritten
+"Nobody has picked up waste from our street since Diwali, bags are piling up near the pole",Garbage,synthetic_handwritten
+"People throw their household waste at the empty plot opposite my house every night",Garbage,synthetic_handwritten
+"The vacant site has become a dumping yard, the smell reaches our bedroom",Garbage,synthetic_handwritten
+"door to door collection van skipped our block again this week",Garbage,synthetic_handwritten
+"Meat shop waste is being thrown on the road side, dogs are fighting over it",Garbage,synthetic_handwritten
+"bin near the bus stand is full and waste is spilling onto the footpath",Garbage,synthetic_handwritten
+"Someone is burning plastic and leaves every evening near the lake, smoke everywhere",Garbage,synthetic_handwritten
+"Market waste - vegetables, coconut shells - left uncleared after the weekly santhe",Garbage,synthetic_handwritten
+"Heaps of rubbish near the school compound, children cover their noses",Garbage,synthetic_handwritten
+"Please send the waste collection vehicle, our area has been skipped for 5 days",Garbage,synthetic_handwritten
+"Lot of waste dumped beside the lake bund, it is going into the water",Garbage,synthetic_handwritten
+"dirty and unhygienic, waste not cleared and rats running around",Garbage,synthetic_handwritten
+"Even light rain makes our street a river because the side channel is choked with mud",Drainage,synthetic_handwritten
+"Black foul smelling water is coming up from the chamber in front of my gate",Drainage,synthetic_handwritten
+"The rajakaluve near our layout is full of weeds and plastic, it will flood again",Drainage,synthetic_handwritten
+"ugd line blocked, toilet water backing up into houses",Drainage,synthetic_handwritten
+"Slab over the side channel is broken, someone may fall into it",Drainage,synthetic_handwritten
+"rain water does not go anywhere, stagnant for days near the bus stop",Drainage,synthetic_handwritten
+"The underground sewer is overflowing and dirty water is flowing on the road",Drainage,synthetic_handwritten
+"Mosquito menace due to the stagnant dirty water in the roadside channel",Drainage,synthetic_handwritten
+"Please clean the choked storm drain before monsoon, last year houses were flooded",Drainage,synthetic_handwritten
+"chamber overflowing with sewage on 4th cross for one week",Drainage,synthetic_handwritten
+"The basement of our apartment floods every rain because the outlet is clogged",Drainage,synthetic_handwritten
+"Water accumulates under the railway bridge because the outlet is jammed with silt",Drainage,synthetic_handwritten
+"We have not received Cauvery water for four days and the tanker guys are charging a lot",Water Leakage/Supply,synthetic_handwritten
+"Clean water has been flowing out of a cracked pipe near the park since Sunday",Water Leakage/Supply,synthetic_handwritten
+"the supply comes at 3am only and pressure is too weak to reach the sump",Water Leakage/Supply,synthetic_handwritten
+"Yellowish water coming from the tap, smells like sewage, cannot use for cooking",Water Leakage/Supply,synthetic_handwritten
+"Pipe joint near the meter is leaking and a fountain of water is coming out",Water Leakage/Supply,synthetic_handwritten
+"Borewell supply to our street has stopped, motor seems broken",Water Leakage/Supply,synthetic_handwritten
+"huge wastage of drinking water from a broken line on the main road",Water Leakage/Supply,synthetic_handwritten
+"no water in taps since monday, please restore",Water Leakage/Supply,synthetic_handwritten
+"Water mixed with mud coming in our taps after the road work",Water Leakage/Supply,synthetic_handwritten
+"The public tap near the temple is broken and keeps running day and night",Water Leakage/Supply,synthetic_handwritten
+"A pipe under the footpath burst and the footpath is lifting up",Water Leakage/Supply,synthetic_handwritten
+"Water bill is coming but supply is only once in three days",Water Leakage/Supply,synthetic_handwritten
+"The lamp on the pole outside house no 23 has been off for ten days",Streetlight,synthetic_handwritten
+"Entire stretch from the bus stand to the temple has no lights after sunset",Streetlight,synthetic_handwritten
+"lights near the park keep blinking on and off the whole night",Streetlight,synthetic_handwritten
+"Light pole lamps are burning even at noon, waste of power",Streetlight,synthetic_handwritten
+"The road to the railway station is completely dark, my daughter is scared to walk home",Streetlight,synthetic_handwritten
+"3 lamps on our road are fused, please replace",Streetlight,synthetic_handwritten
+"No illumination on the underpass, two robberies happened last month",Streetlight,synthetic_handwritten
+"Lamp post near the lake walking path not working since a month",Streetlight,synthetic_handwritten
+"The new LED lamps installed last year have stopped glowing",Streetlight,synthetic_handwritten
+"It is very dark on the stretch near the cemetery, please fix the lamps",Streetlight,synthetic_handwritten
+"Pole light near the school is broken and hanging",Streetlight,synthetic_handwritten
+"Lamps on alternate poles are dead making the road dark",Streetlight,synthetic_handwritten
+"Last night's wind uprooted a big rain tree and it is lying across our road",Fallen Tree,synthetic_handwritten
+"A heavy branch broke off and is resting on the roof of the parked bus",Fallen Tree,synthetic_handwritten
+"The old peepal tree near the circle is leaning badly and its roots are exposed",Fallen Tree,synthetic_handwritten
+"branches came down after the storm, cars cannot go through 6th main",Fallen Tree,synthetic_handwritten
+"Please clear the trunk that fell on the footpath, people walk on the road now",Fallen Tree,synthetic_handwritten
+"A dried tree near the school is about to collapse, please cut it",Fallen Tree,synthetic_handwritten
+"tree crashed onto the compound wall of our apartment during rain",Fallen Tree,synthetic_handwritten
+"Uprooted tree blocking the entrance of the hospital road",Fallen Tree,synthetic_handwritten
+"Tree pieces cut by the contractor are lying on the road for a week",Fallen Tree,synthetic_handwritten
+"Massive tree came down near the bus stop, thankfully no one was hurt",Fallen Tree,synthetic_handwritten
+"A coconut palm fell across the lane, two-wheelers cannot pass",Fallen Tree,synthetic_handwritten
+"Big branch hanging dangerously over the road, may fall anytime",Fallen Tree,synthetic_handwritten
+"Bare cable hanging from the pole touches people's heads near the bus stop",Electrical Hazard,synthetic_handwritten
+"The distribution box near the park has no cover and wires are open, kids play there",Electrical Hazard,synthetic_handwritten
+"Saw blue sparks and a loud bang from the transformer near our house",Electrical Hazard,synthetic_handwritten
+"current leakage from the iron pole near the shop, a boy got a shock touching it",Electrical Hazard,synthetic_handwritten
+"high tension line snapped and is lying in the field next to houses",Electrical Hazard,synthetic_handwritten
+"BESCOM pole is bent and wires are almost touching the ground",Electrical Hazard,synthetic_handwritten
+"Smoke coming from the electric meter box on the street",Electrical Hazard,synthetic_handwritten
+"Cables hanging very low over the road, a lorry may pull them down",Electrical Hazard,synthetic_handwritten
+"Live wire fell during rain near the school, please disconnect power",Electrical Hazard,synthetic_handwritten
+"Transformer oil leaking and buzzing noise, it may explode",Electrical Hazard,synthetic_handwritten
+"Wires from the pole are touching tree branches and sparking when it rains",Electrical Hazard,synthetic_handwritten
+"Fuse box on the footpath is open with exposed connections",Electrical Hazard,synthetic_handwritten
+"Lights at the Hebbal crossing have been dead since morning, vehicles going in all directions",Traffic Signal,synthetic_handwritten
+"red light at the junction stays for 5 minutes and green for 10 seconds, timing is wrong",Traffic Signal,synthetic_handwritten
+"Signal post at the circle got hit by a truck and is bent, lights not visible",Traffic Signal,synthetic_handwritten
+"Pedestrian crossing button and walk light near the school do not work",Traffic Signal,synthetic_handwritten
+"Only amber is flashing at the junction, nobody knows who should go",Traffic Signal,synthetic_handwritten
+"The signal near the hospital is off and ambulances are stuck in the jam",Traffic Signal,synthetic_handwritten
+"countdown display at the signal shows wrong numbers",Traffic Signal,synthetic_handwritten
+"Both directions get green together at the crossroads, almost had an accident",Traffic Signal,synthetic_handwritten
+"Traffic lights at the T junction are hidden behind a hoarding",Traffic Signal,synthetic_handwritten
+"Junction lights not functioning after the power cut, total chaos",Traffic Signal,synthetic_handwritten
+"Signal lamp for right turn is not glowing",Traffic Signal,synthetic_handwritten
+"Please repair the lights at the crossing near the mall, traffic is a mess",Traffic Signal,synthetic_handwritten
+"Dogs in our street bite people, a child was bitten yesterday",Other,synthetic_handwritten
+"Marriage hall plays loudspeakers past midnight every weekend",Other,synthetic_handwritten
+"Shopkeepers have occupied the entire footpath with their goods",Other,synthetic_handwritten
+"Cars are parked on both sides of our lane and ambulances cannot enter",Other,synthetic_handwritten
+"The swings and slides in the children's park are broken and rusted",Other,synthetic_handwritten
+"My trade licence renewal is pending for 3 months",Other,synthetic_handwritten
+"Public toilet near the market is locked all the time",Other,synthetic_handwritten
+"Huge banners and flex boards put up illegally at the circle",Other,synthetic_handwritten
+"The bus shelter roof has fallen off and there is no seating",Other,synthetic_handwritten
+"Construction work is happening late at night with drilling noise",Other,synthetic_handwritten
+"Monkeys are entering houses in our area",Other,synthetic_handwritten
+"Request to start mosquito fogging in our ward, dengue cases are rising",Other,synthetic_handwritten

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, priority_badge, timeline, location, conf_ring, progress_full with context %}
+{% block title %}{{ c.complaint_code }}{% endblock %}
+{% block page_title %}Track complaint{% endblock %}
+{% block top_actions %}<a href="{{ url_for('citizen.my_complaints') }}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>My complaints</a>{% endblock %}
+{% block content %}
+{% if new %}
+<div class="result-hero mb-4">
+  <div class="row g-3 align-items-center">
+    <div class="col-md-auto">{{ conf_ring(c.fused_confidence) }}</div>
+    <div class="col-md">
+      <div class="small text-white-50 text-uppercase">Complaint submitted · your reference ID</div>
+      <div class="code mb-1">{{ c.complaint_code }}</div>
+      <div class="d-flex flex-wrap gap-2 align-items-center">
+        <span class="badge text-bg-light">Predicted: {{ c.fused_category.name if c.fused_category else '-' }}</span>
+        <span class="badge text-bg-light">Confidence {{ c.fused_confidence|pct }}</span>
+        {{ priority_badge(c.priority) }}
+        {% if c.department %}<span class="badge text-bg-info"><i class="bi bi-building me-1"></i>{{ c.department.name }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="col-md-4 small">
+      {% if c.status == 'Under Verification' %}
+        <div class="bg-warning-subtle text-dark rounded-3 p-2"><i class="bi bi-shield-exclamation me-1"></i><strong>Manual review:</strong> {{ reason_text(c.review_reason) }}. An administrator will verify the category before routing.</div>
+      {% else %}
+        <div class="bg-success-subtle text-dark rounded-3 p-2"><i class="bi bi-check-circle me-1"></i>Automatically routed to the responsible department.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card mb-3">
+  <div class="card-header"><i class="bi bi-bar-chart-steps me-2 text-teal"></i>Progress &amp; expected resolution</div>
+  <div class="card-body">{{ progress_full(c) }}</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header d-flex align-items-center gap-2"><span class="code">{{ c.complaint_code }}</span>{{ status_badge(c.status) }}
+        {% if c.is_overdue and c.is_open %}<span class="badge text-bg-danger">Overdue</span>{% endif %}</div>
+      <div class="card-body">
+        <h5 class="fw-semibold">{{ c.title }}</h5>
+        <p class="mb-3" style="white-space:pre-line">{{ c.description }}</p>
+        {% if dup_count %}<div class="alert alert-warning py-2 small"><i class="bi bi-files me-1"></i>A similar complaint was reported nearby recently. Officers will check whether it is the same issue.</div>{% endif %}
+        {% if c.parent %}<div class="alert alert-info py-2 small"><i class="bi bi-link-45deg me-1"></i>Linked to an earlier report of the same issue ({{ c.parent.complaint_code }}).</div>{% endif %}
+        <dl class="row kv mb-0">
+          <div class="col-sm-6"><dt>Submitted</dt><dd>{{ c.created_at|dt }}</dd></div>
+          <div class="col-sm-6"><dt>Location</dt><dd>{{ location(c) }}{% if c.address_text %}<div class="small text-muted">{{ c.address_text }}</div>{% endif %}</dd></div>
+          <div class="col-sm-6"><dt>Predicted category (AI)</dt><dd>{{ c.fused_category.name if c.fused_category else '-' }} <span class="text-muted small">({{ c.fused_confidence|pct }})</span></dd></div>
+          <div class="col-sm-6"><dt>Verified category</dt><dd>{{ c.final_category.name if c.final_category else 'Pending verification' }}</dd></div>
+          <div class="col-sm-6"><dt>Department</dt><dd>{{ c.department.name if c.department else '-' }}</dd></div>
+          <div class="col-sm-6"><dt>Priority</dt><dd>{{ priority_badge(c.priority) }}</dd></div>
+          <div class="col-sm-6"><dt>Target resolution (simulated SLA)</dt><dd>{{ c.due_at|dt }}</dd></div>
+          {% if c.resolved_at %}<div class="col-sm-6"><dt>Resolved</dt><dd>{{ c.resolved_at|dt }}</dd></div>{% endif %}
+        </dl>
+      </div>
+    </div>
+    {% if c.image_path %}
+    <div class="card"><div class="card-header">Photo</div><div class="card-body">
+      <img src="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" class="photo-thumb" alt="Complaint photo">
+      {% if c.image_quality and c.image_quality != 'OK' %}<div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>The photo was kept as evidence but not used by the image model ({{ c.image_quality|lower }} quality).</div>{% endif %}
+    </div></div>
+    {% endif %}
+  </div>
+  <div class="col-lg-5">
+    <div class="card"><div class="card-header"><i class="bi bi-clock-history me-2 text-teal"></i>Status timeline</div>
+      <div class="card-body">{{ timeline(c) }}</div></div>
+  </div>
+</div>
+{% endblock %}

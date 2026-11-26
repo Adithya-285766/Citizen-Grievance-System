@@ -1,0 +1,35 @@
+{% from "partials/_macros.html" import probs, conf_ring with context %}
+<div class="card mb-3">
+  <div class="card-header d-flex align-items-center"><i class="bi bi-cpu me-2 text-teal"></i>AI decision
+    <span class="ms-auto chip">{{ mode_text(c.fusion_mode) }}</span></div>
+  <div class="card-body">
+    <div class="d-flex gap-3 align-items-center mb-3">
+      {{ conf_ring(c.fused_confidence) }}
+      <div>
+        <div class="small text-muted">Fused prediction</div>
+        <div class="fs-5 fw-bold">{{ c.fused_category.name if c.fused_category else '-' }}</div>
+        {% if c.needs_review %}<span class="badge text-bg-warning"><i class="bi bi-shield-exclamation me-1"></i>{{ c.review_reason }}</span>
+          <div class="small text-muted">{{ reason_text(c.review_reason) }}</div>
+        {% else %}<span class="badge text-bg-success">Auto-routed</span>{% endif %}
+      </div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <div class="small fw-semibold mb-1">Text model <span class="text-muted fw-normal">→ {{ c.text_category.name if c.text_category else '-' }} ({{ c.text_confidence|pct }})</span></div>
+        {{ probs(c.text_probs, c.text_category.name if c.text_category else None, limit=5) }}
+      </div>
+      <div class="col-md-6">
+        <div class="small fw-semibold mb-1">Image model
+          {% if c.image_probs %}<span class="text-muted fw-normal">→ {{ c.image_category.name }} ({{ c.image_confidence|pct }})</span>
+          {% elif c.image_path %}<span class="text-muted fw-normal">→ not used ({{ (c.image_quality or 'n/a')|lower }} quality{% if c.image_quality_info and c.image_quality_info.reasons %}: {{ c.image_quality_info.reasons|join(', ') }}{% endif %})</span>
+          {% else %}<span class="text-muted fw-normal">→ no photo</span>{% endif %}</div>
+        {{ probs(c.image_probs, c.image_category.name if c.image_category else None) }}
+      </div>
+    </div>
+    {% if c.fusion_mode == 'FUSED' %}
+    <div class="small fw-semibold mt-3 mb-1">Fused distribution (top 4)</div>
+    {{ probs(c.fused_probs, c.fused_category.name if c.fused_category else None, limit=4) }}
+    {% endif %}
+    <div class="text-muted mt-2" style="font-size:.72rem">Model {{ c.model_version or '-' }} · processed in {{ c.processing_ms or '-' }} ms</div>
+  </div>
+</div>

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import priority_badge with context %}
+{% block title %}Manual review{% endblock %}
+{% block page_title %}Manual review queue{% endblock %}
+{% block content %}
+<div class="card">
+  <div class="card-body small text-muted border-bottom">Complaints the AI could not route confidently: low confidence, text–image conflict, "Other", outside the service area, model errors, or returned by an officer. Sorted by priority, then age.</div>
+  {% if items %}
+  <div class="table-responsive"><table class="table table-hover align-middle mb-0">
+    <thead><tr><th>ID</th><th>Title</th><th>AI prediction</th><th>Confidence</th><th>Mode</th><th>Reason</th><th>Priority</th><th>Waiting</th><th></th></tr></thead>
+    <tbody>{% for c in items %}
+      <tr>
+        <td class="code">{{ c.complaint_code }}</td>
+        <td class="text-truncate" style="max-width:220px">{{ c.title }}</td>
+        <td>{{ c.fused_category.name if c.fused_category else '-' }}</td>
+        <td>{{ c.fused_confidence|pct }}</td>
+        <td class="small">{{ mode_text(c.fusion_mode) }}</td>
+        <td><span class="badge text-bg-warning" data-bs-toggle="tooltip" title="{{ reason_text(c.review_reason) }}">{{ c.review_reason }}</span></td>
+        <td>{{ priority_badge(c.priority) }}</td>
+        <td class="small text-muted">{{ c.created_at|ago }}</td>
+        <td><a href="{{ url_for('admin.review', code=c.complaint_code) }}" class="btn btn-sm btn-teal">Review</a></td>
+      </tr>{% endfor %}</tbody></table></div>
+  {% else %}<div class="empty-state"><i class="bi bi-check2-all"></i>The review queue is empty.</div>{% endif %}
+</div>
+{% endblock %}

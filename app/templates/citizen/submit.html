@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field with context %}
+{% block title %}Submit complaint{% endblock %}
+{% block page_title %}Submit a complaint{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate id="complaintForm" data-loading="Analysing your complaint with AI...">
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-lg-7">
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-pencil-square me-2 text-teal"></i>Describe the issue</div>
+        <div class="card-body">
+          {{ field(form.title, placeholder="e.g. Deep pothole near the bus stop") }}
+          <div class="mb-3">
+            {{ form.description.label(class="form-label") }}
+            {{ form.description(class="form-control" + (" is-invalid" if form.description.errors else ""), rows=5, maxlength=1000,
+               placeholder="What is the problem, where exactly, since when, and is anyone at risk?") }}
+            {% for e in form.description.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+            <div class="d-flex form-text"><span>English, 15-1000 characters. Mention hazards (e.g. live wire, road blocked).</span><span class="ms-auto" id="charCount">0 / 1000</span></div>
+          </div>
+          <div id="aiPreview" class="border rounded-3 p-3 bg-light small d-none">
+            <div class="d-flex align-items-center mb-1"><i class="bi bi-cpu me-2 text-teal"></i><strong>Live text-model preview</strong>
+              <span class="spinner-border spinner-border-sm ms-2 d-none" id="aiSpin"></span></div>
+            <div id="aiPreviewBody" class="text-muted">Keep typing...</div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header"><i class="bi bi-camera me-2 text-teal"></i>Photo <span class="text-muted fw-normal">(optional)</span></div>
+        <div class="card-body">
+          <input type="file" name="photo" id="photo" accept="image/jpeg,image/png" class="form-control {% if form.photo.errors %}is-invalid{% endif %}">
+          {% for e in form.photo.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+          <div class="form-text">JPG or PNG, up to 5 MB. A clear, well-lit photo of the problem helps the image model.</div>
+          <img id="photoPreview" class="photo-thumb mt-3 d-none" alt="Selected photo preview">
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card mb-3">
+        <div class="card-header"><i class="bi bi-geo-alt me-2 text-teal"></i>Location</div>
+        <div class="card-body">
+          {{ form.location_source(id="location_source") }}
+          <button type="button" class="btn btn-outline-teal w-100 mb-2" id="btnGps"><i class="bi bi-crosshair me-1"></i>Use my current location</button>
+          <div id="gpsStatus" class="small text-muted mb-3">Your browser will ask for permission. Location is used only to route and group complaints.</div>
+          <div class="row g-2">
+            <div class="col-6">{{ field(form.latitude, placeholder="12.97") }}</div>
+            <div class="col-6">{{ field(form.longitude, placeholder="77.59") }}</div>
+          </div>
+          <div class="text-center text-muted small my-1">- or, if GPS is unavailable -</div>
+          {{ field(form.area_name, help="Selecting an area uses its approximate centre.") }}
+          {{ field(form.address_text, placeholder="Landmark, street (optional)") }}
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <button class="btn btn-teal w-100 py-2 fs-6"><i class="bi bi-send me-2"></i>Submit complaint</button>
+          <p class="small text-muted mt-2 mb-0"><i class="bi bi-shield-lock me-1"></i>Your complaint is never rejected automatically. Uncertain AI decisions are checked by an administrator.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const desc = document.getElementById("description"), count = document.getElementById("charCount");
+  const lat = document.getElementById("latitude"), lon = document.getElementById("longitude");
+  const src = document.getElementById("location_source"), area = document.getElementById("area_name");
+  const status = document.getElementById("gpsStatus");
+  const upd = () => count.textContent = desc.value.length + " / 1000";
+  desc.addEventListener("input", upd); upd();
+
+  document.getElementById("btnGps").addEventListener("click", () => {
+    if (!navigator.geolocation) { status.innerHTML = '<span class="text-danger">Geolocation is not supported - please select your area.</span>'; return; }
+    status.textContent = "Getting your location...";
+    navigator.geolocation.getCurrentPosition((pos) => {
+      lat.value = pos.coords.latitude.toFixed(6); lon.value = pos.coords.longitude.toFixed(6);
+      src.value = "GPS"; area.value = "";
+      status.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>Location captured (accuracy ~' + Math.round(pos.coords.accuracy) + ' m)</span>';
+    }, (err) => {
+      status.innerHTML = '<span class="text-danger">Location unavailable (' + err.message + '). Enter coordinates or select your area.</span>';
+    }, { enableHighAccuracy: true, timeout: 10000 });
+  });
+  [lat, lon].forEach((el) => el.addEventListener("input", () => { src.value = "MAP"; }));
+  area.addEventListener("change", () => { if (area.value) { src.value = "AREA"; lat.value = ""; lon.value = ""; status.textContent = "Area selected: " + area.value; } });
+
+  document.getElementById("photo").addEventListener("change", (e) => {
+    const f = e.target.files[0], img = document.getElementById("photoPreview");
+    if (!f) { img.classList.add("d-none"); return; }
+    if (f.size > 5 * 1024 * 1024) { alert("The photo is larger than 5 MB."); e.target.value = ""; img.classList.add("d-none"); return; }
+    img.src = URL.createObjectURL(f); img.classList.remove("d-none");
+  });
+
+  // live text-model preview (debounced) - calls the real model through /api/ai/predict-text
+  const box = document.getElementById("aiPreview"), body = document.getElementById("aiPreviewBody"), spin = document.getElementById("aiSpin");
+  let timer = null;
+  desc.addEventListener("input", () => {
+    clearTimeout(timer);
+    if (desc.value.trim().length < 15) { box.classList.add("d-none"); return; }
+    timer = setTimeout(async () => {
+      box.classList.remove("d-none"); spin.classList.remove("d-none");
+      try {
+        const r = await fetch("{{ url_for('api.predict_text') }}", { method: "POST",
+          headers: { "Content-Type": "application/json", "X-CSRFToken": window.CSRF_TOKEN },
+          body: JSON.stringify({ text: desc.value }) });
+        const d = await r.json();
+        if (!r.ok) throw new Error(d.error || "error");
+        const top = Object.entries(d.probs).sort((a, b) => b[1] - a[1]).slice(0, 3);
+        body.innerHTML = top.map(([c, p], i) => `<div class="prob-row ${i === 0 ? "top" : ""}"><span>${c}</span><div class="bar"><span style="width:${(p * 100).toFixed(1)}%"></span></div><span class="text-end">${(p * 100).toFixed(1)}%</span></div>`).join("")
+          + '<div class="text-muted mt-1" style="font-size:.72rem">Final decision also uses your photo (if any) and is made on submission.</div>';
+      } catch (e) { body.textContent = "Preview unavailable."; }
+      spin.classList.add("d-none");
+    }, 600);
+  });
+})();
+</script>
+{% endblock %}

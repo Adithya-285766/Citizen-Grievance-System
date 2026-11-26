@@ -1,0 +1,115 @@
+{
+  "classes": [
+    "Garbage",
+    "Road/Pothole",
+    "Traffic Signal"
+  ],
+  "counts": {
+    "train": 1248,
+    "val": 266,
+    "test": 267
+  },
+  "stage1_time_s": 721.4,
+  "stage2_time_s": 255.1,
+  "stage1_epochs": 9,
+  "stage2_epochs": 6,
+  "fine_tune_improved_val_loss": true,
+  "inference_ms_per_image_batched": 28.65,
+  "val": {
+    "n": 266,
+    "accuracy": 0.985,
+    "precision_macro": 0.9853,
+    "recall_macro": 0.985,
+    "f1_macro": 0.9851,
+    "per_class": {
+      "Garbage": {
+        "precision": 0.967391304347826,
+        "recall": 0.9888888888888889,
+        "f1-score": 0.978021978021978,
+        "support": 90.0
+      },
+      "Road/Pothole": {
+        "precision": 1.0,
+        "recall": 0.9777777777777777,
+        "f1-score": 0.9887640449438202,
+        "support": 90.0
+      },
+      "Traffic Signal": {
+        "precision": 0.9883720930232558,
+        "recall": 0.9883720930232558,
+        "f1-score": 0.9883720930232558,
+        "support": 86.0
+      },
+      "accuracy": 0.9849624060150376,
+      "macro avg": {
+        "precision": 0.9852544657903607,
+        "recall": 0.9850129198966409,
+        "f1-score": 0.9850527053296846,
+        "support": 266.0
+      },
+      "weighted avg": {
+        "precision": 0.9852075841778359,
+        "recall": 0.9849624060150376,
+        "f1-score": 0.98500278972527,
+        "support": 266.0
+      }
+    }
+  },
+  "test": {
+    "n": 267,
+    "accuracy": 0.9588,
+    "precision_macro": 0.9623,
+    "recall_macro": 0.959,
+    "f1_macro": 0.9594,
+    "per_class": {
+      "Garbage": {
+        "precision": 0.898989898989899,
+        "recall": 0.9888888888888889,
+        "f1-score": 0.9417989417989417,
+        "support": 90.0
+      },
+      "Road/Pothole": {
+        "precision": 0.9879518072289156,
+        "recall": 0.9111111111111111,
+        "f1-score": 0.9479768786127167,
+        "support": 90.0
+      },
+      "Traffic Signal": {
+        "precision": 1.0,
+        "recall": 0.9770114942528736,
+        "f1-score": 0.9883720930232558,
+        "support": 87.0
+      },
+      "accuracy": 0.9588014981273408,
+      "macro avg": {
+        "precision": 0.9623139020729382,
+        "recall": 0.9590038314176246,
+        "f1-score": 0.959382637811638,
+        "support": 267.0
+      },
+      "weighted avg": {
+        "precision": 0.9618904627703869,
+        "recall": 0.9588014981273408,
+        "f1-score": 0.9590569135957773,
+        "support": 267.0
+      }
+    }
+  },
+  "quality_thresholds": {
+    "blur_min": 49.64699999999999,
+    "brightness_min": 34.416,
+    "derived_from": "2nd percentile of validation photos (clipped to sane bounds)",
+    "val_blur_percentiles": {
+      "1": 25.5,
+      "2": 49.6,
+      "5": 201.3,
+      "50": 1885.5
+    },
+    "val_brightness_percentiles": {
+      "1": 25.1,
+      "2": 34.4,
+      "5": 50.3,
+      "50": 133.2
+    }
+  }
+}

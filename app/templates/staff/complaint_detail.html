@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import status_badge, priority_badge, timeline, location, progress_full with context %}
+{% set is_admin = current_user.role == 'admin' %}
+{% block title %}{{ c.complaint_code }}{% endblock %}
+{% block page_title %}<span class="code">{{ c.complaint_code }}</span> {{ status_badge(c.status) }}{% if c.is_overdue and c.is_open %} <span class="badge text-bg-danger">Overdue · L{{ c.escalation_level }}</span>{% endif %}{% endblock %}
+{% block top_actions %}<a href="{{ url_for('admin.complaints' if is_admin else 'officer.queue') }}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Back</a>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card mb-3">
+      <div class="card-body">
+        <h5 class="fw-semibold mb-2">{{ c.title }}</h5>
+        <p style="white-space:pre-line">{{ c.description }}</p>
+        <dl class="row kv mb-0">
+          <div class="col-sm-6"><dt>Citizen</dt><dd>{{ c.citizen.full_name }}{% if c.citizen.phone %} · {{ c.citizen.phone }}{% endif %}</dd></div>
+          <div class="col-sm-6"><dt>Submitted</dt><dd>{{ c.created_at|dt }}</dd></div>
+          <div class="col-12"><dt>Location</dt><dd>{{ location(c) }}{% if c.address_text %} <span class="small text-muted">· {{ c.address_text }}</span>{% endif %}</dd></div>
+          <div class="col-sm-6"><dt>Final category</dt><dd>{{ c.final_category.name if c.final_category else 'Not verified yet' }}{% if c.category_corrected %} <span class="badge text-bg-secondary">corrected by admin</span>{% endif %}</dd></div>
+          <div class="col-sm-6"><dt>Department / officer</dt><dd>{% set a = c.current_assignment %}{{ a.department.name if a else '-' }}{% if a and a.officer %}<div class="small text-muted">{{ a.officer.full_name }}</div>{% endif %}</dd></div>
+          <div class="col-sm-6"><dt>Priority</dt><dd>{{ priority_badge(c.priority) }} <span class="chip">{{ c.priority_rule }}</span></dd></div>
+          <div class="col-sm-6"><dt>Due (simulated SLA)</dt><dd class="{% if c.is_overdue and c.is_open %}text-danger fw-semibold{% endif %}">{{ c.due_at|dt }} <span class="small text-muted">({{ c.due_at|ago }})</span></dd></div>
+          <div class="col-12"><dt>Priority reason</dt><dd class="small">{{ c.priority_reason }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    {% if c.image_path %}
+    <div class="card mb-3"><div class="card-header">Photo evidence</div><div class="card-body">
+      <a href="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" target="_blank"><img src="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" class="photo-thumb" alt="Complaint photo"></a>
+      {% if c.image_quality_info %}<div class="small text-muted mt-2">Quality: {{ c.image_quality }} · blur variance {{ c.image_quality_info.blur_var }} · brightness {{ c.image_quality_info.brightness }}</div>{% endif %}
+    </div></div>
+    {% endif %}
+
+    {% set flags = c.duplicate_flags %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-files me-2 text-warning"></i>Possible duplicates <span class="badge text-bg-light">{{ flags|length }}</span></div>
+      {% if flags %}
+      <div class="table-responsive"><table class="table align-middle mb-0">
+        <thead><tr><th>Earlier complaint</th><th>Text sim.</th><th>Distance</th><th>Apart</th><th>Score</th><th>Status</th><th></th></tr></thead>
+        <tbody>{% for f in flags %}
+          <tr>
+            <td><span class="code">{{ f.matched.complaint_code }}</span><div class="small text-muted text-truncate" style="max-width:220px" title="{{ f.matched.description }}">{{ f.matched.title }} · {{ f.matched.status }}</div></td>
+            <td>{{ f.text_similarity|pct }}</td><td>{{ f.distance_m|round(0)|int }} m</td><td>{{ f.hours_apart|round(1) }} h</td><td>{{ f.dup_score|round(2) }}</td>
+            <td><span class="badge text-bg-{{ {'PENDING':'warning','CONFIRMED':'danger','DISMISSED':'secondary'}[f.flag_status] }}">{{ f.flag_status }}</span></td>
+            <td class="text-end">{% if f.flag_status == 'PENDING' %}
+              <form method="post" action="{{ url_for('officer.duplicate_decision', flag_id=f.flag_id) }}" class="d-inline-flex gap-1 align-items-center">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                {% if not is_admin and c.status in ('Assigned','In Progress') %}<label class="small text-nowrap"><input type="checkbox" name="merge" value="1"> close as merged</label>{% endif %}
+                <button name="decision" value="confirm" class="btn btn-sm btn-outline-danger" data-confirm="Confirm {{ c.complaint_code }} as a duplicate of {{ f.matched.complaint_code }}? (No complaint is deleted.)">Confirm</button>
+                <button name="decision" value="dismiss" class="btn btn-sm btn-outline-secondary">Dismiss</button>
+              </form>{% endif %}</td>
+          </tr>{% endfor %}</tbody></table></div>
+      {% else %}<div class="card-body small text-muted">No similar complaints nearby within the time window.</div>{% endif %}
+    </div>
+  </div>
+
+  <div class="col-xl-5">
+    <div class="card mb-3"><div class="card-header"><i class="bi bi-bar-chart-steps me-2 text-teal"></i>Progress &amp; resolution target</div>
+      <div class="card-body">{{ progress_full(c) }}</div></div>
+    {% include "partials/_ai_panel.html" %}
+
+    {% if not is_admin and c.is_open %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-lightning me-2 text-teal"></i>Officer actions</div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('officer.update_status', code=c.complaint_code) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label">Remark / reason</label>
+          <textarea name="remark" class="form-control mb-2" rows="2" placeholder="Required for resolve, reject and return"></textarea>
+          <div class="d-flex flex-wrap gap-2">
+            {% if 'In Progress' in actions %}<button name="action" value="start" class="btn btn-primary btn-sm"><i class="bi bi-play-fill"></i> Start work</button>{% endif %}
+            {% if 'Resolved' in actions %}<button name="action" value="resolve" class="btn btn-success btn-sm" data-confirm="Mark this complaint as resolved?"><i class="bi bi-check2"></i> Mark resolved</button>{% endif %}
+            {% if 'Rejected' in actions %}<button name="action" value="reject" class="btn btn-outline-danger btn-sm" data-confirm="Reject this complaint? The reason will be shown to the citizen."><i class="bi bi-x"></i> Reject</button>{% endif %}
+            {% if 'Under Verification' in actions %}<button name="action" value="return" class="btn btn-outline-warning btn-sm" data-confirm="Return as wrongly routed? It goes back to the admin review queue."><i class="bi bi-arrow-return-left"></i> Return (misrouted)</button>{% endif %}
+            <button name="action" value="remark" class="btn btn-outline-secondary btn-sm"><i class="bi bi-chat-left-text"></i> Add remark</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    {% endif %}
+
+    {% if is_admin %}
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-sliders me-2 text-teal"></i>Admin actions</div>
+      <div class="card-body">
+        {% if c.status == 'Under Verification' %}
+          <a href="{{ url_for('admin.review', code=c.complaint_code) }}" class="btn btn-warning btn-sm w-100 mb-3"><i class="bi bi-shield-check me-1"></i>Open in review queue</a>
+        {% endif %}
+        {% if c.status in ('Assigned','In Progress') %}
+        <form method="post" action="{{ url_for('admin.reassign', code=c.complaint_code) }}" class="mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label">Reassign department</label>
+          <div class="input-group input-group-sm"><select name="department_id" class="form-select">
+            {% for d in depts %}<option value="{{ d.department_id }}" {% if c.department and d.department_id == c.department.department_id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}</select>
+            <button class="btn btn-outline-teal" data-confirm="Reassign this complaint?">Reassign</button></div>
+        </form>
+        <form method="post" action="{{ url_for('admin.reject', code=c.complaint_code) }}" class="mb-3">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="input-group input-group-sm"><input name="remark" class="form-control" placeholder="Reason for rejection" required>
+            <button class="btn btn-outline-danger" data-confirm="Reject this complaint?">Reject</button></div>
+        </form>
+        {% endif %}
+        {% if c.is_open %}
+        <form method="post" action="{{ url_for('admin.priority', code=c.complaint_code) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <label class="form-label">Override priority (logged)</label>
+          <div class="input-group input-group-sm"><select name="priority" class="form-select" style="max-width:120px">{% for p in ['Critical','High','Medium','Low'] %}<option {% if p == c.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+            <input name="reason" class="form-control" placeholder="Reason" required><button class="btn btn-outline-secondary">Save</button></div>
+        </form>
+        {% else %}<div class="small text-muted">This complaint is closed.</div>{% endif %}
+      </div>
+    </div>
+    {% elif c.is_open %}
+    <div class="card mb-3"><div class="card-body">
+      <form method="post" action="{{ url_for('officer.priority', code=c.complaint_code) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label">Override priority (logged)</label>
+        <div class="input-group input-group-sm"><select name="priority" class="form-select" style="max-width:120px">{% for p in ['Critical','High','Medium','Low'] %}<option {% if p == c.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select>
+          <input name="reason" class="form-control" placeholder="Reason" required><button class="btn btn-outline-secondary">Save</button></div>
+      </form>
+    </div></div>
+    {% endif %}
+
+    {% if c.escalations %}
+    <div class="card mb-3"><div class="card-header text-danger"><i class="bi bi-alarm me-2"></i>Escalations</div>
+      <ul class="list-group list-group-flush small">{% for e in c.escalations %}
+        <li class="list-group-item">Level {{ e.level }} · {{ e.reason }} · {{ e.escalated_at|dt }} → {{ e.escalated_to_role }}</li>{% endfor %}</ul></div>
+    {% endif %}
+
+    <div class="card"><div class="card-header"><i class="bi bi-clock-history me-2 text-teal"></i>Timeline</div>
+      <div class="card-body">{{ timeline(c) }}</div></div>
+  </div>
+</div>
+{% endblock %}

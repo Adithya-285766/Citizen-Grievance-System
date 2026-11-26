@@ -1,0 +1,14 @@
+<form class="row g-2 align-items-end" method="get">
+  <div class="col-md-3"><label class="form-label small">Search</label><input class="form-control form-control-sm" name="q" value="{{ f.q }}" placeholder="Complaint ID or title"></div>
+  <div class="col-6 col-md-2"><label class="form-label small">Status</label><select class="form-select form-select-sm" name="status">
+    <option value="open" {% if f.status == 'open' %}selected{% endif %}>All open</option><option value="" {% if not f.status %}selected{% endif %}>Any</option>
+    {% for s in ['Under Verification','Assigned','In Progress','Resolved','Rejected'] %}<option {% if s == f.status %}selected{% endif %}>{{ s }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><label class="form-label small">Priority</label><select class="form-select form-select-sm" name="priority"><option value="">Any</option>
+    {% for p in ['Critical','High','Medium','Low'] %}<option {% if p == f.priority %}selected{% endif %}>{{ p }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><label class="form-label small">Category</label><select class="form-select form-select-sm" name="category"><option value="">Any</option>
+    {% for c in cats %}<option {% if c == f.category %}selected{% endif %}>{{ c }}</option>{% endfor %}</select></div>
+  {% if depts %}<div class="col-6 col-md-2"><label class="form-label small">Department</label><select class="form-select form-select-sm" name="dept"><option value="">Any</option>
+    {% for d in depts %}<option value="{{ d.department_id }}" {% if d.department_id|string == f.dept %}selected{% endif %}>{{ d.code }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="col-6 col-md-1"><div class="form-check mb-1"><input class="form-check-input" type="checkbox" name="overdue" value="1" id="ov" {% if f.overdue %}checked{% endif %}><label class="form-check-label small" for="ov">Overdue</label></div></div>
+  <div class="col-md-auto d-flex gap-1"><button class="btn btn-sm btn-teal"><i class="bi bi-funnel"></i> Apply</button><a class="btn btn-sm btn-light" href="{{ request.path }}">Reset</a></div>
+</form>

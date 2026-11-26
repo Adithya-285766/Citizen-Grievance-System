@@ -1,0 +1,33 @@
+== naive_bayes | TEST (template split) ==
+                      precision    recall  f1-score   support
+
+        Road/Pothole      0.667     0.526     0.588        38
+             Garbage      0.711     0.842     0.771        38
+            Drainage      0.680     0.447     0.540        38
+Water Leakage/Supply      0.776     1.000     0.874        38
+         Streetlight      0.974     1.000     0.987        38
+         Fallen Tree      0.864     1.000     0.927        38
+   Electrical Hazard      0.500     0.789     0.612        38
+      Traffic Signal      0.760     1.000     0.864        38
+               Other      0.000     0.000     0.000        38
+
+            accuracy                          0.734       342
+           macro avg      0.659     0.734     0.685       342
+        weighted avg      0.659     0.734     0.685       342
+
+== naive_bayes | HAND-WRITTEN (out-of-template) ==
+                      precision    recall  f1-score   support
+
+        Road/Pothole      1.000     0.750     0.857        12
+             Garbage      0.833     0.833     0.833        12
+            Drainage      0.714     0.833     0.769        12
+Water Leakage/Supply      0.923     1.000     0.960        12
+         Streetlight      0.917     0.917     0.917        12
+         Fallen Tree      0.786     0.917     0.846        12
+   Electrical Hazard      0.800     1.000     0.889        12
+      Traffic Signal      0.917     0.917     0.917        12
+               Other      1.000     0.583     0.737        12
+
+            accuracy                          0.861       108
+           macro avg      0.877     0.861     0.858       108
+        weighted avg      0.877     0.861     0.858       108

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field with context %}
+{% block title %}Officers{% endblock %}
+{% block page_title %}Officers{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card"><div class="table-responsive"><table class="table align-middle mb-0">
+      <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Open load</th><th>Status</th><th>Move to</th><th></th></tr></thead>
+      <tbody>{% for o, n in rows %}<tr>
+        <td class="fw-semibold">{{ o.full_name }}</td><td class="small">{{ o.email }}</td>
+        <td><span class="code">{{ o.department.code if o.department else '-' }}</span></td>
+        <td><span class="badge text-bg-light">{{ n }}</span></td>
+        <td>{% if o.is_active_flag %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
+        <td><form method="post" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="op" value="move"><input type="hidden" name="user_id" value="{{ o.user_id }}">
+          <select name="department_id" class="form-select form-select-sm">{% for d in depts %}<option value="{{ d.department_id }}" {% if d.department_id == o.department_id %}selected{% endif %}>{{ d.code }}</option>{% endfor %}</select>
+          <button class="btn btn-sm btn-light">Move</button></form></td>
+        <td><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="op" value="toggle"><input type="hidden" name="user_id" value="{{ o.user_id }}">
+          <button class="btn btn-sm btn-outline-secondary" data-confirm="{{ 'Deactivate' if o.is_active_flag else 'Activate' }} {{ o.full_name }}? Accounts are never deleted.">{{ 'Deactivate' if o.is_active_flag else 'Activate' }}</button></form></td>
+      </tr>{% endfor %}</tbody></table></div></div>
+  </div>
+  <div class="col-xl-4">
+    <div class="card"><div class="card-header">Create officer account</div><div class="card-body">
+      <form method="post" novalidate>{{ form.hidden_tag() }}<input type="hidden" name="op" value="add">
+        {{ field(form.full_name) }}{{ field(form.email) }}{{ field(form.phone) }}{{ field(form.department_id) }}{{ field(form.password, help="Share securely; at least 8 characters") }}
+        <button class="btn btn-teal w-100">Create officer</button></form>
+    </div></div>
+  </div>
+</div>
+{% endblock %}

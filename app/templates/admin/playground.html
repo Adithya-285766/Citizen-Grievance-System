@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}AI playground{% endblock %}
+{% block page_title %}AI playground <span class="badge text-bg-light">no complaint is created</span>{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card"><div class="card-body">
+      <form id="pg">
+        <label class="form-label">Complaint text</label>
+        <textarea name="text" class="form-control mb-2" rows="5" required minlength="5" placeholder="e.g. Huge pothole near the school gate, two bikes fell yesterday"></textarea>
+        <div class="d-flex flex-wrap gap-1 mb-3">
+          {% for s in ['Huge pothole on the main road, bikes are skidding', 'Garbage bin overflowing near the market for a week',
+                       'Traffic signal at the junction is not working, total chaos', 'Live wire hanging from the pole near the school',
+                       'Something is wrong on our street, please check'] %}
+          <button type="button" class="btn btn-sm btn-light sample">{{ s }}</button>{% endfor %}
+        </div>
+        <label class="form-label">Photo (optional)</label>
+        <input type="file" name="photo" class="form-control mb-3" accept="image/jpeg,image/png">
+        <button class="btn btn-teal w-100"><span class="spinner-border spinner-border-sm d-none me-2" id="spin"></span>Classify</button>
+      </form>
+    </div></div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card"><div class="card-header">Result</div><div class="card-body" id="out"><div class="text-muted">Run a prediction to see the text, image and fused probability distributions.</div></div></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const f = document.getElementById("pg"), out = document.getElementById("out"), spin = document.getElementById("spin");
+  document.querySelectorAll(".sample").forEach((b) => b.addEventListener("click", () => { f.text.value = b.textContent.trim(); }));
+  const bars = (d, top, n = 9) => !d ? '<div class="text-muted small">Not available</div>' : Object.entries(d).sort((a, b) => b[1] - a[1]).slice(0, n)
+    .map(([c, p]) => `<div class="prob-row ${c === top ? "top" : ""}"><span>${c}</span><div class="bar"><span style="width:${(p * 100).toFixed(1)}%"></span></div><span class="text-end">${(p * 100).toFixed(1)}%</span></div>`).join("");
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault(); spin.classList.remove("d-none");
+    try {
+      const r = await fetch("{{ url_for('api.classify') }}", { method: "POST", headers: { "X-CSRFToken": window.CSRF_TOKEN }, body: new FormData(f) });
+      const d = await r.json(); if (!r.ok) throw new Error(d.error || "Request failed");
+      const fu = d.fusion, img = d.image;
+      out.innerHTML = `
+        <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+          <span class="fs-5 fw-bold">${fu.category}</span><span class="badge text-bg-primary">${(fu.confidence * 100).toFixed(1)}%</span>
+          <span class="chip">${fu.mode}</span>
+          ${fu.needs_review ? `<span class="badge text-bg-warning">Review: ${fu.reason}</span><span class="small text-muted">${d.review_reason_text}</span>` : '<span class="badge text-bg-success">Would auto-route</span>'}
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6"><div class="small fw-semibold mb-1">Text model p<sub>T</sub></div>${bars(d.text.probs, d.text.category, 5)}</div>
+          <div class="col-md-6"><div class="small fw-semibold mb-1">Image model p<sub>I</sub> ${img ? `<span class="text-muted fw-normal">(quality ${img.quality}${img.quality_info && img.quality_info.reasons && img.quality_info.reasons.length ? ": " + img.quality_info.reasons.join(", ") : ""})</span>` : '<span class="text-muted fw-normal">(no photo)</span>'}</div>${bars(img && img.probs, img && img.category)}</div>
+          <div class="col-12"><div class="small fw-semibold mb-1">Fused p<sub>F</sub> = ${d.config.w_text.toFixed(2)}·p<sub>T</sub> + ${d.config.w_image.toFixed(2)}·p<sub>I</sub></div>${bars(fu.probs, fu.category, 5)}</div>
+        </div>
+        <div class="small text-muted mt-2">Text-only decision would be: <strong>${d.text_only.category}</strong> (${(d.text_only.confidence * 100).toFixed(1)}%, ${d.text_only.needs_review ? "review: " + d.text_only.reason : "auto-route"}) · τ = ${d.config.tau}, τ<sub>m</sub> = ${d.config.tau_m} · image classes: ${d.image_classes.join(", ") || "none"} · ${d.ms} ms</div>`;
+    } catch (err) { out.innerHTML = `<div class="alert alert-danger mb-0">${err.message}</div>`; }
+    spin.classList.add("d-none");
+  });
+})();
+</script>
+{% endblock %}

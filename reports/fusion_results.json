@@ -1,0 +1,303 @@
+{
+  "image_classes": [
+    "Garbage",
+    "Road/Pothole",
+    "Traffic Signal"
+  ],
+  "selected": {
+    "w_text": 0.9,
+    "w_image": 0.1,
+    "tau": 0.5,
+    "tau_m": 0.7,
+    "tuned_on": "validation pairs (n=266) + text-only val (n=228)",
+    "note": "Selected by training/evaluate_fusion.py; see reports/fusion_results.json"
+  },
+  "weight_grid": [
+    {
+      "w_image": 0.0,
+      "val_f1_macro": 0.7882,
+      "val_accuracy": 0.7293
+    },
+    {
+      "w_image": 0.1,
+      "val_f1_macro": 0.7948,
+      "val_accuracy": 0.7331
+    },
+    {
+      "w_image": 0.2,
+      "val_f1_macro": 0.7948,
+      "val_accuracy": 0.7331
+    },
+    {
+      "w_image": 0.3,
+      "val_f1_macro": 0.7948,
+      "val_accuracy": 0.7331
+    },
+    {
+      "w_image": 0.4,
+      "val_f1_macro": 0.7916,
+      "val_accuracy": 0.7293
+    },
+    {
+      "w_image": 0.5,
+      "val_f1_macro": 0.7916,
+      "val_accuracy": 0.7293
+    },
+    {
+      "w_image": 0.6,
+      "val_f1_macro": 0.7854,
+      "val_accuracy": 0.7218
+    },
+    {
+      "w_image": 0.7,
+      "val_f1_macro": 0.7854,
+      "val_accuracy": 0.7218
+    },
+    {
+      "w_image": 0.8,
+      "val_f1_macro": 0.7854,
+      "val_accuracy": 0.7218
+    },
+    {
+      "w_image": 0.9,
+      "val_f1_macro": 0.7854,
+      "val_accuracy": 0.7218
+    }
+  ],
+  "tau_curve": [
+    {
+      "tau": 0.3,
+      "precision_auto": 0.9427,
+      "coverage": 0.7065,
+      "n_auto": 349
+    },
+    {
+      "tau": 0.35,
+      "precision_auto": 0.955,
+      "coverage": 0.6296,
+      "n_auto": 311
+    },
+    {
+      "tau": 0.4,
+      "precision_auto": 0.955,
+      "coverage": 0.585,
+      "n_auto": 289
+    },
+    {
+      "tau": 0.45,
+      "precision_auto": 0.9733,
+      "coverage": 0.5304,
+      "n_auto": 262
+    },
+    {
+      "tau": 0.5,
+      "precision_auto": 0.9831,
+      "coverage": 0.4777,
+      "n_auto": 236
+    },
+    {
+      "tau": 0.55,
+      "precision_auto": 0.9953,
+      "coverage": 0.4352,
+      "n_auto": 215
+    },
+    {
+      "tau": 0.6,
+      "precision_auto": 1.0,
+      "coverage": 0.3684,
+      "n_auto": 182
+    },
+    {
+      "tau": 0.65,
+      "precision_auto": 1.0,
+      "coverage": 0.3138,
+      "n_auto": 155
+    },
+    {
+      "tau": 0.7,
+      "precision_auto": 1.0,
+      "coverage": 0.2611,
+      "n_auto": 129
+    },
+    {
+      "tau": 0.75,
+      "precision_auto": 1.0,
+      "coverage": 0.2146,
+      "n_auto": 106
+    },
+    {
+      "tau": 0.8,
+      "precision_auto": 1.0,
+      "coverage": 0.168,
+      "n_auto": 83
+    },
+    {
+      "tau": 0.85,
+      "precision_auto": 1.0,
+      "coverage": 0.1356,
+      "n_auto": 67
+    },
+    {
+      "tau": 0.9,
+      "precision_auto": 1.0,
+      "coverage": 0.0911,
+      "n_auto": 45
+    },
+    {
+      "tau": 0.95,
+      "precision_auto": 1.0,
+      "coverage": 0.0101,
+      "n_auto": 5
+    }
+  ],
+  "target_precision": 0.9,
+  "tau_floor": 0.5,
+  "tau_unconstrained": 0.3,
+  "test": {
+    "text_only": {
+      "n": 267,
+      "accuracy": 0.9213,
+      "precision_macro": 0.9719,
+      "recall_macro": 0.9222,
+      "f1_macro": 0.944,
+      "per_class": {
+        "Garbage": {
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1-score": 0.9411764705882353,
+          "support": 90.0
+        },
+        "Road/Pothole": {
+          "precision": 1.0,
+          "recall": 0.8777777777777778,
+          "f1-score": 0.9349112426035503,
+          "support": 90.0
+        },
+        "Traffic Signal": {
+          "precision": 0.9157894736842105,
+          "recall": 1.0,
+          "f1-score": 0.9560439560439561,
+          "support": 87.0
+        },
+        "micro avg": {
+          "precision": 0.968503937007874,
+          "recall": 0.9213483146067416,
+          "f1-score": 0.944337811900192,
+          "support": 267.0
+        },
+        "macro avg": {
+          "precision": 0.9719298245614034,
+          "recall": 0.9222222222222222,
+          "f1-score": 0.9440438897452473,
+          "support": 267.0
+        },
+        "weighted avg": {
+          "precision": 0.9725606150206977,
+          "recall": 0.9213483146067416,
+          "f1-score": 0.9439090575396437,
+          "support": 267.0
+        }
+      }
+    },
+    "image_only": {
+      "n": 267,
+      "accuracy": 0.9588,
+      "precision_macro": 0.9623,
+      "recall_macro": 0.959,
+      "f1_macro": 0.9594,
+      "per_class": {
+        "Garbage": {
+          "precision": 0.898989898989899,
+          "recall": 0.9888888888888889,
+          "f1-score": 0.9417989417989417,
+          "support": 90.0
+        },
+        "Road/Pothole": {
+          "precision": 0.9879518072289156,
+          "recall": 0.9111111111111111,
+          "f1-score": 0.9479768786127167,
+          "support": 90.0
+        },
+        "Traffic Signal": {
+          "precision": 1.0,
+          "recall": 0.9770114942528736,
+          "f1-score": 0.9883720930232558,
+          "support": 87.0
+        },
+        "accuracy": 0.9588014981273408,
+        "macro avg": {
+          "precision": 0.9623139020729382,
+          "recall": 0.9590038314176246,
+          "f1-score": 0.959382637811638,
+          "support": 267.0
+        },
+        "weighted avg": {
+          "precision": 0.9618904627703869,
+          "recall": 0.9588014981273408,
+          "f1-score": 0.9590569135957773,
+          "support": 267.0
+        }
+      }
+    },
+    "fused": {
+      "n": 267,
+      "accuracy": 0.9513,
+      "precision_macro": 1.0,
+      "recall_macro": 0.9519,
+      "f1_macro": 0.9747,
+      "per_class": {
+        "Garbage": {
+          "precision": 1.0,
+          "recall": 0.8888888888888888,
+          "f1-score": 0.9411764705882353,
+          "support": 90.0
+        },
+        "Road/Pothole": {
+          "precision": 1.0,
+          "recall": 0.9666666666666667,
+          "f1-score": 0.9830508474576272,
+          "support": 90.0
+        },
+        "Traffic Signal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 87.0
+        },
+        "micro avg": {
+          "precision": 1.0,
+          "recall": 0.951310861423221,
+          "f1-score": 0.9750479846449136,
+          "support": 267.0
+        },
+        "macro avg": {
+          "precision": 1.0,
+          "recall": 0.9518518518518518,
+          "f1-score": 0.9747424393486209,
+          "support": 267.0
+        },
+        "weighted avg": {
+          "precision": 1.0,
+          "recall": 0.951310861423221,
+          "f1-score": 0.9744586465323131,
+          "support": 267.0
+        }
+      }
+    }
+  },
+  "test_system": {
+    "review_rate": 0.2509,
+    "auto_routed_accuracy": 0.97,
+    "review_reasons": {
+      "LOW_CONFIDENCE": 64,
+      "MODALITY_CONFLICT": 3
+    },
+    "fusion_modes": {
+      "FUSED": 254,
+      "TEXT_ONLY_IMAGE_NA": 13
+    }
+  },
+  "n_val_pairs": 266,
+  "n_test_pairs": 267,
+  "protocol": "Each image of the image val/test split is paired with a same-category text complaint from the phrase-disjoint text val/test split. Weights and tau tuned on validation with a train-only text model; test evaluated once with the deployed models. Metrics are macro-averaged over the image classes S; text predictions outside S count as errors."
+}

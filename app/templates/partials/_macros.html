@@ -1,0 +1,131 @@
+{% macro status_badge(s) -%}
+  <span class="badge badge-soft text-bg-{{ status_class(s) }}">{{ s }}</span>
+{%- endmacro %}
+
+{% macro priority_badge(p) -%}
+  <span class="badge badge-soft text-bg-{{ priority_class(p) }}">{% if p == 'Critical' %}<i class="bi bi-lightning-fill me-1"></i>{% endif %}{{ p }}</span>
+{%- endmacro %}
+
+{% macro stat(icon, color, value, label, href=None) -%}
+  <div class="card stat-card">
+    <div class="icon ic-{{ color }}"><i class="bi {{ icon }}"></i></div>
+    <div><div class="value">{{ value }}</div><div class="label">{{ label }}</div></div>
+    {% if href %}<a href="{{ href }}" class="stretched-link" aria-label="{{ label }}"></a>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro field(f, help=None, placeholder=None, rows=None) -%}
+  <div class="mb-3">
+    {{ f.label(class="form-label") }}
+    {% set cls = "form-control" + (" is-invalid" if f.errors else "") %}
+    {% if f.type == 'SelectField' %}{% set cls = "form-select" + (" is-invalid" if f.errors else "") %}{% endif %}
+    {% if rows %}{{ f(class=cls, placeholder=placeholder or "", rows=rows) }}{% else %}{{ f(class=cls, placeholder=placeholder or "") }}{% endif %}
+    {% for e in f.errors %}<div class="invalid-feedback d-block">{{ e }}</div>{% endfor %}
+    {% if help %}<div class="form-text">{{ help }}</div>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro probs(dist, top=None, supported=None, limit=9) -%}
+  {% if dist %}
+    {% for cat, p in (dist.items()|sort(attribute='1', reverse=true))[:limit] %}
+      <div class="prob-row {% if cat == top %}top{% endif %} {% if supported is not none and cat not in supported %}na{% endif %}">
+        <span class="text-truncate">{{ cat }}</span>
+        <div class="bar"><span style="width: {{ (p * 100)|round(1) }}%"></span></div>
+        <span class="text-end">{{ (p * 100)|round(1) }}%</span>
+      </div>
+    {% endfor %}
+  {% else %}<div class="text-muted small">Not available</div>{% endif %}
+{%- endmacro %}
+
+{% macro conf_ring(v) -%}
+  <div class="conf-ring" style="--v: {{ ((v or 0) * 100)|round(0) }}"><div>{{ ((v or 0) * 100)|round(0)|int }}%</div></div>
+{%- endmacro %}
+
+{% macro timeline(c) -%}
+  <ul class="timeline">
+    {% for h in c.history %}
+      <li class="{% if h.old_status == h.new_status %}remark{% endif %}">
+        <span class="dot"></span>
+        <div class="d-flex flex-wrap gap-2 align-items-center">
+          {% if h.old_status == h.new_status %}<span class="fw-semibold"><i class="bi bi-chat-left-text me-1"></i>Remark</span>
+          {% else %}{{ status_badge(h.new_status) }}{% endif %}
+          <span class="when">{{ h.changed_at|dt }} · {{ h.actor.full_name ~ ' (' ~ h.actor.role ~ ')' if h.actor else 'System' }}</span>
+        </div>
+        {% if h.remark %}<div class="small mt-1">{{ h.remark }}</div>{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{%- endmacro %}
+
+{% macro location(c) -%}
+  <span>{{ '%.5f'|format(c.latitude) }}, {{ '%.5f'|format(c.longitude) }}</span>
+  <span class="chip ms-1">{{ c.location_source }}{% if c.area_name %} · {{ c.area_name }}{% endif %}</span>
+  <a class="small ms-1" target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat={{ c.latitude }}&mlon={{ c.longitude }}#map=18/{{ c.latitude }}/{{ c.longitude }}">map <i class="bi bi-box-arrow-up-right"></i></a>
+  {% if not c.in_service_area %}<span class="badge text-bg-danger ms-1">Outside service area</span>{% endif %}
+{%- endmacro %}
+
+{# ---------- progress & expected resolution ---------- #}
+{% macro sla_bar_class(c) -%}
+  {%- if c.status == 'Resolved' -%}{{ 'bg-success' if not c.is_overdue else 'bg-warning' }}
+  {%- elif c.status == 'Rejected' -%}bg-secondary
+  {%- elif c.is_overdue or c.sla_elapsed_pct >= 100 -%}bg-danger
+  {%- elif c.sla_elapsed_pct >= 75 -%}bg-warning
+  {%- else -%}bg-teal-bar{%- endif -%}
+{%- endmacro %}
+
+{% macro eta_text(c) -%}
+  {%- if c.status == 'Resolved' -%}
+    Resolved on {{ c.resolved_at|dt }} (took {{ (c.resolution_hours * 3600)|duration }}{{ ', after the target date' if c.is_overdue else ', within target' }})
+  {%- elif c.status == 'Rejected' -%}
+    Closed - not taken up (see timeline for the reason)
+  {%- elif not c.due_at -%}
+    Target date will be set after AI processing
+  {%- elif c.time_to_due < 0 -%}
+    Overdue by {{ c.time_to_due|duration }} - target was {{ c.due_at|dt }} (escalated)
+  {%- else -%}
+    Expected to be addressed by <strong>{{ c.due_at|dt }}</strong> · {{ c.time_to_due|duration }} left
+  {%- endif -%}
+{%- endmacro %}
+
+{% macro progress_full(c) -%}
+  {% set rejected = c.status == 'Rejected' %}
+  <div class="progress-steps mb-3">
+    {% for s in c.STAGES %}
+      {% set done = (not rejected and loop.index0 <= c.stage_index) or (rejected and loop.index0 < c.stage_index and loop.index0 < 2) %}
+      <div class="pstep {% if done %}done{% endif %} {% if not rejected and loop.index0 == c.stage_index and c.status != 'Resolved' %}current{% endif %}">
+        <span class="pdot">{% if done and not (loop.index0 == c.stage_index and c.status != 'Resolved') %}<i class="bi bi-check-lg"></i>{% else %}{{ loop.index }}{% endif %}</span>
+        <span class="plabel">{{ s }}</span>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="d-flex justify-content-between small mb-1">
+    <span class="fw-semibold">Overall progress</span>
+    <span class="fw-semibold">{% if rejected %}Rejected{% else %}{{ c.progress_pct }}%{% endif %}</span>
+  </div>
+  <div class="progress mb-3" style="height:12px" role="progressbar" aria-valuenow="{{ c.progress_pct }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar {{ 'bg-secondary' if rejected else ('bg-success' if c.status == 'Resolved' else 'progress-bar-striped progress-bar-animated bg-teal-bar') }}" style="width: {{ c.progress_pct }}%"></div>
+  </div>
+  <div class="d-flex justify-content-between small mb-1">
+    <span class="fw-semibold"><i class="bi bi-calendar-check me-1"></i>Time to resolution target <span class="text-muted fw-normal">(simulated SLA · {{ c.priority }})</span></span>
+    <span>{{ c.sla_elapsed_pct }}% used</span>
+  </div>
+  <div class="progress" style="height:8px" role="progressbar" aria-valuenow="{{ c.sla_elapsed_pct }}" aria-valuemin="0" aria-valuemax="100">
+    <div class="progress-bar {{ sla_bar_class(c) }}" style="width: {{ c.sla_elapsed_pct }}%"></div>
+  </div>
+  <div class="small mt-2 {{ 'text-danger fw-semibold' if c.is_open and c.time_to_due is not none and c.time_to_due < 0 else 'text-muted' }}">{{ eta_text(c) }}</div>
+{%- endmacro %}
+
+{% macro progress_mini(c) -%}
+  <div style="min-width:130px">
+    <div class="progress" style="height:6px" title="{{ c.progress_pct }}% - {{ c.status }}">
+      <div class="progress-bar {{ 'bg-secondary' if c.status == 'Rejected' else ('bg-success' if c.status == 'Resolved' else 'bg-teal-bar') }}" style="width: {{ c.progress_pct }}%"></div>
+    </div>
+    <div class="text-muted mt-1" style="font-size:.72rem">
+      {%- if c.status == 'Resolved' -%}Resolved {{ c.resolved_at|dt('%d %b') }}
+      {%- elif c.status == 'Rejected' -%}Closed
+      {%- elif c.due_at and c.time_to_due < 0 -%}<span class="text-danger fw-semibold">Overdue {{ c.time_to_due|duration }}</span>
+      {%- elif c.due_at -%}By {{ c.due_at|dt('%d %b, %H:%M') }}
+      {%- else -%}-{%- endif -%}
+    </div>
+  </div>
+{%- endmacro %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import field with context %}
+{% set public_page = true %}
+{% block title %}Log in{% endblock %}
+{% block public %}
+<div class="auth-wrap">
+  <div class="card auth-card shadow-lg">
+    <div class="card-body p-4 p-md-5">
+      <a href="{{ url_for('main.index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Home</a>
+      <h3 class="fw-bold mt-3 mb-1">Welcome back</h3>
+      <p class="text-muted mb-4">Log in to submit and track complaints.</p>
+      {% include "partials/_flash.html" %}
+      <form method="post" novalidate>
+        {{ form.hidden_tag() }}
+        {{ field(form.email, placeholder="you@example.com") }}
+        {{ field(form.password) }}
+        <div class="form-check mb-3">{{ form.remember(class="form-check-input") }} {{ form.remember.label(class="form-check-label small") }}</div>
+        <button class="btn btn-teal w-100 py-2">Log in</button>
+      </form>
+      <p class="text-center small mt-3 mb-3">New citizen? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+      <div class="demo-note"><i class="bi bi-info-circle me-1"></i><strong>Demo-only accounts</strong> are listed in README.md (citizen, officer, admin). Officer and admin accounts are created by an administrator.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

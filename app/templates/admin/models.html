@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Model evaluation{% endblock %}
+{% block page_title %}Model evaluation{% endblock %}
+{% macro mrow(name, m, extra='') -%}
+  <tr><td class="fw-semibold">{{ name }}</td><td>{{ m.n }}</td><td>{{ '%.3f'|format(m.accuracy) }}</td><td>{{ '%.3f'|format(m.precision_macro) }}</td>
+      <td>{{ '%.3f'|format(m.recall_macro) }}</td><td class="fw-bold">{{ '%.3f'|format(m.f1_macro) }}</td><td class="small text-muted">{{ extra }}</td></tr>
+{%- endmacro %}
+{% block content %}
+<div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i>All numbers below are read from the evaluation reports produced by the training scripts (<code>reports/*.json</code>). Text data is <strong>synthetic</strong> (template-generated + hand-written); image data comes from licensed public datasets. Results are not comparable one-to-one with the base paper.</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Deployed text model</div><div class="fs-5 fw-bold">{{ ai.text.version }}</div>
+    <div class="small">{{ (text.selected_model if text else '-')|replace('logreg','TF-IDF + Logistic Regression')|replace('naive_bayes','TF-IDF + Naive Bayes') }} · 9 categories</div></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Deployed image model</div><div class="fs-5 fw-bold">{{ ai.image.version if ai.image else 'not loaded' }}</div>
+    <div class="small">MobileNetV2 transfer learning · classes S = {{ ai.image_classes|join(', ') if ai.image else '-' }}</div></div></div></div>
+  <div class="col-md-4"><div class="card h-100"><div class="card-body">
+    <div class="text-muted small">Fusion configuration</div><div class="fs-5 fw-bold">w<sub>T</sub>={{ '%.2f'|format(ai.fusion_cfg.w_text) }} · w<sub>I</sub>={{ '%.2f'|format(ai.fusion_cfg.w_image) }}</div>
+    <div class="small">τ = {{ ai.fusion_cfg.tau }} · τ<sub>m</sub> = {{ ai.fusion_cfg.tau_m }} {% if ai.fusion_cfg.tuned_on %}· tuned on {{ ai.fusion_cfg.tuned_on }}{% endif %}</div></div></div></div>
+</div>
+
+{% if fusion %}
+<div class="card mb-3"><div class="card-header">Ablation: text-only vs image-only vs multimodal fusion (same test complaints with photos)</div>
+  <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Model</th><th>n</th><th>Accuracy</th><th>Macro-P</th><th>Macro-R</th><th>Macro-F1</th><th>Note</th></tr></thead>
+  <tbody>
+    {{ mrow('Text only', fusion.test.text_only) }}
+    {{ mrow('Image only', fusion.test.image_only, 'image classes only') }}
+    {{ mrow('Late fusion', fusion.test.fused, 'w_I=' ~ fusion.selected.w_image) }}
+  </tbody></table></div>
+  <div class="card-body small text-muted border-top">{{ fusion.protocol }}</div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-3">
+  {% if text %}
+  <div class="col-xl-6"><div class="card h-100"><div class="card-header">Text classifiers (test splits)</div>
+    <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Model / set</th><th>n</th><th>Acc</th><th>P</th><th>R</th><th>F1</th><th>Time</th></tr></thead><tbody>
+    {% for k, v in text.comparison.items() %}
+      {{ mrow(k ~ ' · phrase-disjoint test', v.test, v.train_time_s ~ ' s train') }}
+      {{ mrow(k ~ ' · hand-written', v.handwritten, v.predict_time_ms_per_complaint ~ ' ms/pred') }}
+    {% endfor %}</tbody></table></div>
+    <div class="card-body small text-muted border-top">Selected by validation macro-F1: <strong>{{ text.selected_model }}</strong>. Split sizes: train {{ text.dataset.train }}, val {{ text.dataset.val }}, test {{ text.dataset.test }}, hand-written {{ text.dataset.handwritten }}.</div>
+  </div></div>
+  {% endif %}
+  {% if image %}
+  <div class="col-xl-6"><div class="card h-100"><div class="card-header">Image classifier (held-out test split)</div>
+    <div class="table-responsive"><table class="table mb-0"><thead><tr><th>Set</th><th>n</th><th>Acc</th><th>P</th><th>R</th><th>F1</th><th></th></tr></thead><tbody>
+      {{ mrow('Validation', image.val) }}{{ mrow('Test', image.test, image.inference_ms_per_image_batched ~ ' ms/img') }}
+    </tbody></table></div>
+    <div class="card-body small text-muted border-top">Classes: {{ image.classes|join(', ') }} · stage 1: {{ image.stage1_epochs }} epochs ({{ image.stage1_time_s }} s) · fine-tuning: {{ image.stage2_epochs }} epochs ({{ image.stage2_time_s }} s), improved val loss: {{ image.fine_tune_improved_val_loss }}.</div>
+  </div></div>
+  {% endif %}
+</div>
+
+<div class="card"><div class="card-header">Figures (confusion matrices, training curves, threshold analysis)</div><div class="card-body">
+  <div class="row g-3">{% for f in figs %}
+    <div class="col-md-6 col-xl-4"><a href="{{ url_for('admin.model_figure', name=f) }}" target="_blank"><img class="fig-img" src="{{ url_for('admin.model_figure', name=f) }}" alt="{{ f }}"></a><div class="small text-muted mt-1">{{ f }}</div></div>
+  {% else %}<div class="text-muted">No figures yet - run the training/evaluation scripts.</div>{% endfor %}</div>
+</div></div>
+{% endblock %}

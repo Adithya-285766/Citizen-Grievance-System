@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+instance/
+uploads/
+dataset/images/raw/
+.cache/
+*.log
+
+# local / generated
+dataset/images/raw/
+reports/*.log
+*.db

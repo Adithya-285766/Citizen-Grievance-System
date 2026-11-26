@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "partials/_macros.html" import stat, status_badge, priority_badge, progress_mini with context %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Hello, {{ current_user.full_name.split(' ')[0] }}{% endblock %}
+{% block top_actions %}<a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i>Submit complaint</a>{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-xl-3">{{ stat('bi-journal-text', 'blue', t.total, 'Total submitted', url_for('citizen.my_complaints')) }}</div>
+  <div class="col-6 col-xl-3">{{ stat('bi-hourglass-split', 'amber', t.open, 'Pending', url_for('citizen.my_complaints')) }}</div>
+  <div class="col-6 col-xl-3">{{ stat('bi-shield-check', 'purple', t.in_review, 'Under verification', url_for('citizen.my_complaints', status='Under Verification')) }}</div>
+  <div class="col-6 col-xl-3">{{ stat('bi-check2-circle', 'green', t.resolved, 'Resolved', url_for('citizen.my_complaints', status='Resolved')) }}</div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header d-flex align-items-center">Recent complaints<a href="{{ url_for('citizen.my_complaints') }}" class="ms-auto small fw-normal">View all</a></div>
+      {% if recent %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Progress / expected by</th></tr></thead>
+          <tbody>
+          {% for c in recent %}
+            <tr>
+              <td><a class="code" href="{{ url_for('citizen.track', code=c.complaint_code) }}">{{ c.complaint_code }}</a></td>
+              <td class="text-truncate" style="max-width:220px">{{ c.title }}</td>
+              <td>{{ c.effective_category.name if c.effective_category else '-' }}</td>
+              <td>{{ priority_badge(c.priority) }}</td>
+              <td>{{ status_badge(c.status) }}</td>
+              <td>{{ progress_mini(c) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="empty-state"><i class="bi bi-inbox"></i>No complaints yet.<br><a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-teal btn-sm mt-3">Report your first issue</a></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">What happens after you submit?</div>
+      <div class="card-body small">
+        <ol class="ps-3 mb-0">
+          <li class="mb-2">The <strong>text model</strong> reads your description; the <strong>image model</strong> looks at your photo.</li>
+          <li class="mb-2">The two predictions are combined (<em>late fusion</em>) into a category and confidence score.</li>
+          <li class="mb-2">A <strong>priority</strong> is set and a <strong>duplicate check</strong> is run.</li>
+          <li class="mb-2">Confident complaints are routed to a department straight away; uncertain ones are verified by an administrator first.</li>
+          <li>You can follow every status change on the tracking page.</li>
+        </ol>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

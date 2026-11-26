@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block page_title %}Error {{ code }}{% endblock %}
+{% macro body() %}
+  <div class="empty-state">
+    <i class="bi bi-exclamation-triangle"></i>
+    <h4 class="text-dark">{{ code }}</h4>
+    <p>{{ message }}</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-teal">Go to home</a>
+  </div>
+{% endmacro %}
+{% block content %}<div class="card">{{ body() }}</div>{% endblock %}
+{% block public %}<div class="auth-wrap"><div class="card auth-card">{{ body() }}</div></div>{% endblock %}
