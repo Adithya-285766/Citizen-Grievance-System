@@ -229,9 +229,9 @@ def test_progress_and_expected_resolution_shown(client, ctx):
     _, code = submit(client, "Signal", "The traffic signal at the junction is not working since morning, total chaos.")
     c = _c(code)
     assert c.status == "Assigned" and c.progress_pct == 50 and 0 <= c.sla_elapsed_pct < 5
-    assert 0 < c.time_to_due <= 72 * 3600                     # High priority -> 72 h target
+    assert 0 < c.time_to_due <= 96 * 3600                     # High priority -> 3-4 day window, deadline 96 h
     page = client.get(f"/complaints/{code}").data.decode()
-    assert "Expected to be addressed by" in page and 'style="width: 50%"' in page
+    assert "Expected to be addressed" in page and 'style="width: 50%"' in page
     assert "Progress / expected by" in client.get("/complaints/mine").data.decode()
     logout(client)
     login(client, *OFFICER_TEC)
@@ -241,3 +241,29 @@ def test_progress_and_expected_resolution_shown(client, ctx):
     c = _c(code)
     assert c.progress_pct == 100 and c.resolution_hours is not None
     assert "Resolved on" in client.get(f"/officer/complaints/{code}").data.decode()
+
+
+@pytest.mark.parametrize("text,priority,hours", [
+    ("A live wire is hanging from the electric pole near the school gate.", "Critical", 24),
+    ("The traffic signal at the junction is not working since morning.", "High", 96),
+])
+def test_new_sla_windows(client, ctx, text, priority, hours):
+    """Critical 24 h; High 3-4 days (deadline 4 d); Medium 8-10 d; Low 14-15 d."""
+    from config import Config
+    assert Config.SLA_WINDOW_HOURS == {"Critical": (24, 24), "High": (72, 96), "Medium": (192, 240), "Low": (336, 360)}
+    login(client, *CITIZEN)
+    _, code = submit(client, "Issue", text)
+    c = _c(code)
+    assert c.priority == priority and c.due_at - c.created_at == timedelta(hours=hours)
+    page = client.get(f"/complaints/{code}").data.decode()
+    assert ("3-4 days" in page) if priority == "High" else ("24 hours" in page)
+
+
+def test_title_is_used_by_the_ai(client, ctx):
+    """Real case CGR-2026-000024: description alone ("Blinking at Main road") is unclear;
+    the title names the problem, so the complaint must be classified and routed."""
+    login(client, *CITIZEN)
+    _, code = submit(client, "Traffic Signal Not working", "Blinking at Main road near the bus stand")
+    c = _c(code)
+    assert c.text_category.name == "Traffic Signal" and c.status == "Assigned"
+    assert c.department.code == "TEC"

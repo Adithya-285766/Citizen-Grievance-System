@@ -36,6 +36,10 @@ LOCATIONS = [
     "next to the bakery", "in the 3rd block", "near the railway underpass", "at the end of our street",
     "near Ganesha temple", "in Jayanagar 4th block", "on Outer Ring Road", "near the college",
     "in our layout", "beside the playground", "near the water tank", "at the corner of 2nd cross",
+    # neutral location words used by every category (so "street", "road", "lane" carry no category signal)
+    "on our street", "on the street near the park", "on 3rd street", "on the street behind my house",
+    "in our road", "on our road", "on the road near the school", "in my street", "in the lane next to the market",
+    "on church street", "on the street opposite the bank", "near the park on our street",
 ]
 DURATIONS = [
     "for the last two weeks", "since yesterday", "for more than a month", "since 3 days",
@@ -191,6 +195,119 @@ EXTRA_PROBLEMS = {
 for _c, _extra in EXTRA_PROBLEMS.items():
     BANK[_c]["problem"] = BANK[_c]["problem"] + _extra
 
+# v2: wider everyday / Indian-English vocabulary (added after real test complaints
+# such as "footpath which is broken" were misclassified)
+EXTRA_PROBLEMS_V2 = {
+    "Road/Pothole": ["the footpath is broken", "the pavement slabs are broken", "the footpath tiles are uprooted",
+                     "the road divider is damaged", "the road is full of craters", "the tar road has potholes everywhere",
+                     "a ditch was left open after road digging", "the road has sunk in the middle",
+                     "the bus stand road is full of pits", "the service road is badly damaged", "the road is not motorable",
+                     "the speed hump is broken and dangerous", "the kerb stones are broken", "the flyover has potholes",
+                     "the road surface is uneven", "the gravel is scattered after patch work"],
+    "Garbage": ["waste is dumped on the footpath", "garbage is not picked up by the van", "a garbage black spot near the corner",
+                "plastic covers and waste are scattered", "the dustbin has not been emptied", "the garbage heap is growing every day",
+                "people throw waste in the empty site", "the waste pile is rotting", "garbage dumped near the bus stand",
+                "the trash is spilling out of the bins", "domestic waste is thrown on the road", "debris and rubbish lying around",
+                "the swachh bin is overflowing", "door to door collection has stopped"],
+    "Drainage": ["the nala is blocked with plastic", "the rajakaluve is overflowing", "the ugd line is choked",
+                 "dirty water is coming out of the chamber", "the gutter water is flowing on the road", "the drain slab is broken",
+                 "the storm drain is full of mud", "sewage is stagnating near houses", "the drainage pipe is broken",
+                 "rain water is stagnant on the road", "the drain smells very bad", "the side channel is choked"],
+    "Water Leakage/Supply": ["water is leaking from the main pipe", "the pipeline is broken and water is flowing on the road",
+                             "no water in the taps", "the water supply is very irregular", "the borewell is not working",
+                             "the water tanker did not come", "the water pressure is very low", "the tap water is dirty",
+                             "a big water leak near the meter", "the water connection is leaking", "the bwssb line is leaking",
+                             "drinking water is coming muddy"],
+    "Streetlight": ["the street lamp is off", "the lights on our road are not on", "the pole light is not glowing",
+                    "street lights are fused for many days", "the lamp is flickering on and off", "our lane has no lights",
+                    "the light near the bus stand is not working", "the streetlight bulb needs replacement",
+                    "the road is very dark due to no lights", "street lamps keep switching off"],
+    "Fallen Tree": ["a tree fell on the road", "a huge branch is lying on the road", "the tree got uprooted in the wind",
+                    "a dead tree is leaning on the house", "tree branches are hanging over the road",
+                    "a fallen tree is blocking traffic", "the tree fell on parked vehicles", "a big tree collapsed in the rain",
+                    "branches are lying after the storm", "a tree is about to fall on the road"],
+    "Electrical Hazard": ["electric wires are hanging very low", "the transformer is giving sparks", "the electric pole is bent",
+                          "open electrical box with wires", "a live cable is lying on the road", "current is coming from the pole",
+                          "wires are sparking in the rain", "the transformer is making a buzzing sound",
+                          "bescom wires are dangling", "a power line has snapped"],
+    "Traffic Signal": ["the traffic lights are not working", "the signal at the circle is off", "the traffic signal is blinking",
+                       "the signal is always red", "the signal lights are broken", "the junction signal is not functioning",
+                       "the traffic light pole is bent", "the signal timer is wrong", "no signal at the busy junction",
+                       "the pedestrian light does not turn green"],
+    "Other": ["stray dogs are attacking people", "a noisy party every night", "cars parked blocking our gate",
+              "street vendors occupy the footpath area", "the park gate is broken", "mosquito fogging is needed",
+              "illegal banners near the circle", "cattle roaming on the road", "the public toilet is dirty",
+              "my khata transfer is pending", "loud horns from the factory", "the community hall is locked"],
+}
+for _c, _extra in EXTRA_PROBLEMS_V2.items():
+    BANK[_c]["problem"] = BANK[_c]["problem"] + _extra
+
+# very short complaints people actually type ("Its a huge pothole")
+SHORT_PHRASES = {
+    "Road/Pothole": ["huge pothole", "deep pothole near my area", "big pothole", "pothole on the road", "road damaged",
+                     "broken road", "potholes everywhere", "footpath broken", "broken footpath", "road is very bad",
+                     "pothole near bus stand", "road needs repair", "craters on the road", "damaged pavement",
+                     "road caved in", "pits on the road", "bad road condition", "pothole near school"],
+    "Garbage": ["garbage not collected", "garbage dump", "waste lying on road", "dustbin overflowing", "trash everywhere",
+                "garbage problem", "rubbish not cleared", "waste not picked", "garbage near my house", "plastic waste dumped",
+                "garbage heap", "smelly garbage", "garbage van not coming", "waste on footpath", "litter everywhere",
+                "garbage burning"],
+    "Drainage": ["drain blocked", "drainage overflow", "sewage on road", "clogged drain", "gutter overflowing",
+                 "nala blocked", "manhole overflowing", "water logging", "drain smell", "sewer choked", "open drain",
+                 "dirty drain water", "storm drain blocked", "drainage problem"],
+    "Water Leakage/Supply": ["water leakage", "pipe leaking", "no water supply", "water pipe burst", "water wastage",
+                             "low water pressure", "dirty tap water", "water not coming", "pipeline leak", "water problem",
+                             "tap leaking", "leaking valve", "no drinking water", "water supply cut"],
+    "Streetlight": ["streetlight not working", "street light off", "no street lights", "dark road", "lamp not working",
+                    "street lamp broken", "lights not working", "streetlight flickering", "pole light off",
+                    "street light problem", "light fused", "dark street at night"],
+    "Fallen Tree": ["tree fallen", "fallen tree", "tree fell on road", "branch fell", "tree uprooted", "tree blocking road",
+                    "fallen branch", "tree collapsed", "tree about to fall", "dangerous tree", "tree on car",
+                    "big tree fell"],
+    "Electrical Hazard": ["live wire", "hanging wire", "electric shock", "sparking wire", "transformer sparking",
+                          "exposed wires", "loose electric cable", "electric pole leaning", "wire on road",
+                          "current leakage", "dangerous wires", "transformer fire"],
+    "Traffic Signal": ["signal not working", "traffic light off", "traffic signal broken", "signal blinking",
+                       "traffic light problem", "signal failure", "junction signal off", "traffic lights dead",
+                       "signal stuck", "pedestrian signal broken", "faulty signal", "traffic signal issue"],
+    "Other": ["stray dogs", "noise complaint", "illegal parking", "encroachment", "mosquito problem", "dog menace",
+              "park not maintained", "loud music", "public toilet dirty", "monkeys", "certificate pending", "cattle on road",
+              "need help", "general complaint",
+              # vague, content-free reports: no category can be inferred -> Other (sent to manual review)
+              "something is wrong on our street", "there is a problem in our area", "please check our street",
+              "an issue on our road", "something bad near the park", "problem in my lane", "please look into our area",
+              "issue near my house please check", "there is some problem here", "need someone to check our street",
+              "something wrong near the school", "problem on the main road please check"],
+}
+SHORT_TEMPLATES = [
+    ("T00", "{short}"), ("T01", "{short} {loc}"), ("T02", "{Short} pls fix"), ("T03", "Its a {short}"),
+    ("T04", "{short} since {n} days"), ("T05", "{Short}!! {req}"), ("T06", "There is {short} {loc}"),
+    ("T07", "{short} near my house"), ("T08", "Complaint - {short}"), ("T09", "{short}, please help"),
+]
+
+
+def typo_word(w, rng):
+    """One random character edit: delete / duplicate / swap / insert neighbour key."""
+    if len(w) < 5:
+        return w
+    i = rng.randrange(1, len(w) - 1)
+    op = rng.random()
+    if op < 0.3:
+        return w[:i] + w[i + 1:]
+    if op < 0.55:
+        return w[:i] + w[i] + w[i:]
+    if op < 0.8:
+        return w[:i - 1] + w[i] + w[i - 1] + w[i + 1:]
+    return w[:i] + rng.choice("aeinorst") + w[i:]
+
+
+def typo_augment(text, rng, n_words=1):
+    words = text.split()
+    idx = [k for k, w in enumerate(words) if len(re.sub(r"[^a-zA-Z]", "", w)) >= 5]
+    for k in rng.sample(idx, min(n_words, len(idx))):
+        words[k] = typo_word(words[k], rng)
+    return " ".join(words)
+
 # Templates -------------------------------------------------------------------
 # Shared templates use only {problem}/{impact}; the category signal comes from the
 # phrase bank.  Category-specific templates add domain wording.
@@ -290,7 +407,9 @@ def main():
     rows, seen = [], set()
     # shared templates: the same template id goes to the same split for every category
     shared = partition([("S%02d" % i, t) for i, t in enumerate(SHARED_TEMPLATES)], rng)
-    target = {"train": 175, "val": 38, "test": 38}  # sentences per category per split
+    target = {"train": 300, "val": 50, "test": 50}        # template sentences per category per split
+    short_target = {"train": 120, "val": 20, "test": 20}  # short complaints per category per split
+    short_tpl = partition(SHORT_TEMPLATES, rng)
     for cat, bank in BANK.items():
         specific = partition([("C%02d" % i, t) for i, t in enumerate(SPECIFIC_TEMPLATES[cat])], rng,
                              fracs=(0.5, 0.25, 0.25))
@@ -311,6 +430,40 @@ def main():
                 rows.append(dict(complaint_text=text, category=cat, source_type="synthetic_template",
                                  template_group=f"{cat}|{tid}", split=split))
                 made += 1
+            # short complaints (phrases are split-disjoint as well)
+            shorts = partition(SHORT_PHRASES[cat], random.Random(f"{SEED}-{cat}"))[split]
+            made, tries = 0, 0
+            while made < short_target[split] and tries < short_target[split] * 40:
+                tries += 1
+                tid, tpl = short_tpl[split][tries % len(short_tpl[split])]
+                ph = rng.choice(shorts)
+                text = tpl.format(short=ph, Short=cap(ph), loc=rng.choice(LOCATIONS), n=rng.randint(2, 20),
+                                  req=rng.choice([r for r in REQUESTS if r] or ["Please fix."]))
+                text = add_noise(text, rng)
+                key = norm(text)
+                if key in seen:
+                    continue
+                seen.add(key)
+                rows.append(dict(complaint_text=text, category=cat, source_type="synthetic_template",
+                                 template_group=f"{cat}|{tid}", split=split))
+                made += 1
+
+    # typo augmentation (TRAIN only): random one-character edits, e.g. "pothole" -> "pothnole"
+    train_rows = [r for r in rows if r["split"] == "train"]
+    for r in rng.sample(train_rows, len(train_rows) // 3):
+        t = typo_augment(r["complaint_text"], rng, n_words=rng.choice([1, 1, 2]))
+        if norm(t) not in seen:
+            seen.add(norm(t))
+            rows.append({**r, "complaint_text": t, "source_type": "synthetic_typo_augmented"})
+
+    # first hand-written set joins TRAINING (a fresh hand-written set v2 is the external test)
+    hw = ROOT / "dataset" / "text" / "handwritten_complaints.csv"
+    if hw.exists():
+        with open(hw, encoding="utf-8") as f:
+            for r in csv.DictReader(f):
+                rows.append(dict(complaint_text=r["complaint_text"], category=r["category"],
+                                 source_type="synthetic_handwritten", template_group=f"{r['category']}|HW1",
+                                 split="train"))
     rng.shuffle(rows)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     with open(OUT, "w", newline="", encoding="utf-8") as f:

@@ -20,7 +20,7 @@
       <tbody>
       {% for c in complaints %}
         <tr>
-          <td><a class="code" href="{{ url_for('citizen.track', code=c.complaint_code) }}">{{ c.complaint_code }}</a></td>
+          <td><a class="code notranslate" href="{{ url_for('citizen.track', code=c.complaint_code) }}">{{ c.complaint_code }}</a></td>
           <td class="text-truncate" style="max-width:240px">{{ c.title }}</td>
           <td>{{ c.effective_category.name if c.effective_category else '-' }}</td>
           <td class="small">{{ c.department.name if c.department else ('Awaiting verification' if c.status == 'Under Verification' else '-') }}</td>

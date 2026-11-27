@@ -2,7 +2,7 @@
 {% from "partials/_macros.html" import status_badge, priority_badge, timeline, location, progress_full with context %}
 {% set is_admin = current_user.role == 'admin' %}
 {% block title %}{{ c.complaint_code }}{% endblock %}
-{% block page_title %}<span class="code">{{ c.complaint_code }}</span> {{ status_badge(c.status) }}{% if c.is_overdue and c.is_open %} <span class="badge text-bg-danger">Overdue · L{{ c.escalation_level }}</span>{% endif %}{% endblock %}
+{% block page_title %}<span class="code notranslate">{{ c.complaint_code }}</span> {{ status_badge(c.status) }}{% if c.is_overdue and c.is_open %} <span class="badge text-bg-danger">Overdue · L{{ c.escalation_level }}</span>{% endif %}{% endblock %}
 {% block top_actions %}<a href="{{ url_for('admin.complaints' if is_admin else 'officer.queue') }}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>Back</a>{% endblock %}
 {% block content %}
 <div class="row g-3">
@@ -26,7 +26,7 @@
 
     {% if c.image_path %}
     <div class="card mb-3"><div class="card-header">Photo evidence</div><div class="card-body">
-      <a href="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" target="_blank"><img src="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" class="photo-thumb" alt="Complaint photo"></a>
+      {% if photo_ok(c) %}<a href="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" target="_blank"><img src="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" class="photo-thumb" alt="Complaint photo"></a>{% else %}<div class="small text-muted border rounded-3 p-3"><i class="bi bi-image me-1"></i>The photo file for this complaint is no longer available on the server.</div>{% endif %}
       {% if c.image_quality_info %}<div class="small text-muted mt-2">Quality: {{ c.image_quality }} · blur variance {{ c.image_quality_info.blur_var }} · brightness {{ c.image_quality_info.brightness }}</div>{% endif %}
     </div></div>
     {% endif %}
@@ -39,7 +39,7 @@
         <thead><tr><th>Earlier complaint</th><th>Text sim.</th><th>Distance</th><th>Apart</th><th>Score</th><th>Status</th><th></th></tr></thead>
         <tbody>{% for f in flags %}
           <tr>
-            <td><span class="code">{{ f.matched.complaint_code }}</span><div class="small text-muted text-truncate" style="max-width:220px" title="{{ f.matched.description }}">{{ f.matched.title }} · {{ f.matched.status }}</div></td>
+            <td><span class="code notranslate">{{ f.matched.complaint_code }}</span><div class="small text-muted text-truncate" style="max-width:220px" title="{{ f.matched.description }}">{{ f.matched.title }} · {{ f.matched.status }}</div></td>
             <td>{{ f.text_similarity|pct }}</td><td>{{ f.distance_m|round(0)|int }} m</td><td>{{ f.hours_apart|round(1) }} h</td><td>{{ f.dup_score|round(2) }}</td>
             <td><span class="badge text-bg-{{ {'PENDING':'warning','CONFIRMED':'danger','DISMISSED':'secondary'}[f.flag_status] }}">{{ f.flag_status }}</span></td>
             <td class="text-end">{% if f.flag_status == 'PENDING' %}

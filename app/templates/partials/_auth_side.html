@@ -1,0 +1,12 @@
+<div class="auth-side">
+  <a href="{{ url_for('main.index') }}" class="text-white text-decoration-none fw-bold d-flex align-items-center gap-2 fs-5">
+    <span class="rounded-3 d-inline-grid" style="width:36px;height:36px;background:linear-gradient(135deg,#14c2ad,#0e9f8e);place-items:center"><i class="bi bi-buildings"></i></span><span class="notranslate">CivicResolve</span></a>
+  <div class="stagger">
+    <h2 class="display-6 mb-3">{{ side_title }}</h2>
+    <p class="text-white-50 mb-4" style="max-width:440px">{{ side_text }}</p>
+    {% for icon, t in [('bi-cpu','AI reads your description and photo'),('bi-sort-down','Urgent and dangerous issues come first'),('bi-graph-up-arrow','See progress and the expected fix date'),('bi-translate','Use it in your own language')] %}
+    <div class="d-flex align-items-center gap-3 mb-3"><span class="d-inline-grid rounded-3" style="width:34px;height:34px;place-items:center;background:rgba(255,255,255,.1)"><i class="bi {{ icon }}"></i></span><span>{{ t }}</span></div>
+    {% endfor %}
+  </div>
+  <div class="small text-white-50">Simulated municipal prototype · BMSCE AIML</div>
+</div>

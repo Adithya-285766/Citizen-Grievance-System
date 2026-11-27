@@ -94,8 +94,10 @@ python training\generate_text_dataset.py
 ```
 No public, licence-clear dataset of free-text civic complaints with these 9 labels was found, so the text data is **synthetic** and labelled as such in the `source_type` column:
 
-* `synthetic_template` (2,259 rows, 251 per class): generated from templates and phrase banks, with typos, informal language and casing noise. **Leakage control:** every template, problem phrase and impact phrase is assigned to exactly one split (train/val/test, about 70/15/15) *before* any sentence is generated, so validation and test sentences use wording never seen in training.
-* `synthetic_handwritten` (108 rows, 12 per class, `dataset/text/handwritten_complaints.csv`): written by hand in different wording. Used **only** as an extra out-of-template test set.
+* `synthetic_template` (5,032 rows): generated from templates and phrase banks — long complaints, very short ones ("Its a huge pothole"), Indian-English vocabulary (footpath, nala, bus stand…), neutral location words, vague complaints labelled *Other*, and casing/typo noise. **Leakage control:** every template, phrase and short phrase is assigned to exactly one split (train/val/test, about 70/15/15) *before* any sentence is generated, so validation and test sentences use wording never seen in training.
+* `synthetic_typo_augmented` (1,248 rows, **train only**): copies of training sentences with random one-character typos ("pothole" → "pothnole") so the model tolerates misspellings.
+* `synthetic_handwritten` (108 rows, `handwritten_complaints.csv`): hand-written in different wording; **used for training** since v2.
+* `synthetic_handwritten_v2` (108 rows, 12 per class, `handwritten_complaints_v2.csv`): a **new** hand-written set in fresh wording, with typos and short forms. Used **only** as the external test set.
 
 ### Images (only categories with licence-clear public data)
 ```bat
@@ -113,9 +115,14 @@ The script downloads seeded random subsets of public Hugging Face datasets (no l
 | Road/Pothole | Arpitraj01/Pothole_classification, Ryukijano/Pothole-detection-Yolov8 | MIT, OpenRAIL |
 | Garbage | Akhila-9849/Garbage_Bin_overflow_images, Shynuaa/Street-garbage | CC BY 4.0, MIT |
 | Traffic Signal | mehmetkeremturkcan/traffic-lights-of-new-york (TLoNY, Unsplash photos), crops around annotated signals | MIT |
+| Streetlight, Fallen Tree, Drainage, Water Leakage/Supply, Electrical Hazard | **Wikimedia Commons** photos collected by `training/fetch_commons_images.py` (categories such as *Fallen trees*, *Uprooted trees*, *Street lights in India*, *Storm drains*, *Flooded streets*, *Pipe bursts*, *Water main breaks*, *Downed power lines*, *Damaged utility poles*, plus targeted searches) | per file: CC0 / public domain / CC BY / CC BY-SA — author, licence and source of **every** photo in `dataset/images/commons_attribution.csv` |
 
 `yin30lei/day_and_night_traffic_lights` was inspected and **rejected**: most of its images are wide road scenes with no visible signal, which would have taught the model "clean road = traffic signal".
-**Drainage, Water Leakage/Supply, Streetlight, Fallen Tree, Electrical Hazard and Other** have no usable licence-clear image data, so they are **text-only** (fusion mode `TEXT_ONLY_IMAGE_NA`). These images are public dataset images, **not** real citizen submissions.
+No Hugging Face dataset had usable street-level photos for Streetlight, Fallen Tree, Drainage, Water Leakage or Electrical Hazard (only satellite/drone images, sewer-pipe CCTV or unlicensed sets), so v2 collects them from Wikimedia Commons:
+```bat
+python trainingetch_commons_images.py     :: ~45 min, polite 1 request/s; then run prepare_image_dataset.py
+```
+Commons photos pass a licence filter (no NC/ND), a title filter (satellite, maps, drawings) and an **embedding outlier filter** (MobileNetV2 features; the 15 % least typical photos of each class are dropped), then the same decode / dedup / group-split pipeline. Only **Other** is text-only now. All images are public photos, **not** real citizen submissions.
 
 ## 6. Model training and evaluation
 
@@ -130,37 +137,45 @@ Reports go to `reports/` (JSON, classification reports and confusion matrices in
 
 ### Measured results (from `reports/*.json`, CPU laptop, seed 42)
 
-**Text models.** The test split is phrase- and template-disjoint (n = 342, 9 classes); the hand-written set has n = 108.
+**Text models.** Test split = phrase/template-disjoint (n = 630, 9 classes); hand-written v2 = new external set (n = 108).
 
-| Model | Test acc | Test macro-P | Test macro-R | **Test macro-F1** | Hand-written acc | Hand-written macro-F1 | Train time | Predict |
+| Model | Test acc | Test macro-P | Test macro-R | **Test macro-F1** | Hand-written v2 acc | Hand-written v2 macro-F1 | Train | Predict |
 |---|---|---|---|---|---|---|---|---|
-| **TF-IDF + Logistic Regression** (deployed) | 0.842 | 0.849 | 0.842 | **0.833** | 0.898 | 0.897 | 1.2 s | 0.36 ms |
-| TF-IDF + Naive Bayes (Complement NB, calibrated) | 0.734 | 0.659 | 0.734 | 0.685 | 0.861 | 0.858 | 1.2 s | 0.47 ms |
+| **TF-IDF (word 1–2-grams) + Logistic Regression, C = 30** (deployed) | 0.935 | 0.939 | 0.935 | **0.935** | 0.926 | 0.923 | 1.9 s | 0.20 ms |
+| TF-IDF + Complement Naive Bayes (calibrated) | 0.867 | 0.891 | 0.867 | 0.867 | 0.917 | 0.917 | 1.9 s | 0.24 ms |
 
-Logistic Regression was selected by **validation** macro-F1 (0.791 vs 0.732). Its weakest classes are *Other* and *Electrical Hazard* (see `reports/text_report_logreg.txt`).
+Selected by **validation** macro-F1 (0.951 vs 0.846). **Improvement over the first model (v1)** on the same new hand-written v2 set: macro-F1 **0.838 → 0.923**. Changes: 2.8× more and more varied training text, short complaints, typo augmentation, fuzzy spelling correction to a civic lexicon ("pothnole" → pothole), and neutral location words so that "street"/"road" alone no longer imply a category. Real complaints that v1 got wrong ("footpath which is broken…" → Other, "A pothnole near buststand" → Streetlight) are now correct and kept as regression tests. The grid search also tried character n-grams and a word + character union (5-fold GroupKFold); plain word 1–2-grams won on validation.
 
-**Image model (MobileNetV2, classes S = Garbage, Road/Pothole, Traffic Signal).** Held-out test split, n = 267:
+**Image model (MobileNetV2, 8 classes S = every category except Other).** Held-out test split, n = 510:
 
 | Accuracy | Macro-P | Macro-R | **Macro-F1** | Inference |
 |---|---|---|---|---|
-| 0.959 | 0.962 | 0.959 | **0.959** | ≈29 ms/image (batched, CPU) |
+| 0.810 | 0.801 | 0.798 | **0.797** | ≈20 ms/image (batched, CPU) |
 
-Fine-tuning the top 30 layers lowered validation loss from 0.069 to 0.046. Through the app's single-image path with the quality gate, 6 of 267 test photos are rejected as too dark or blurred, and macro-F1 on the remaining 261 is 0.963 (`training/evaluate_image.py`).
+Per-class F1: Traffic Signal 0.940 · Road/Pothole 0.891 · Garbage 0.824 · Fallen Tree 0.789 · Streetlight 0.780 · Electrical Hazard 0.766 · Water Leakage 0.720 · Drainage 0.667 (`reports/image_report.txt`). The earlier 3-class model scored 0.959 on its own (easier) 3-class test set; adding five visually diverse, noisier Commons classes lowers image-only accuracy, but every category now has photo evidence for fusion.
 
-**Ablation: text-only vs image-only vs late fusion.** The same 267 paired test complaints; macro scores over S:
+Fine-tuning the top 30 layers lowered validation loss from 0.699 to 0.626.
 
-| Model | Accuracy | Macro-P | Macro-R | **Macro-F1** |
-|---|---|---|---|---|
-| Text only | 0.921 | 0.972 | 0.922 | 0.944 |
-| Image only | 0.959 | 0.962 | 0.959 | 0.959 |
-| **Late fusion** (w_T = 0.9, w_I = 0.1) | 0.951 | 1.000 | 0.952 | **0.975** |
+**Ablation: text-only vs image-only vs late fusion** on the same 510 test photos (macro scores over the 8 image classes):
 
-* **Weights:** a grid search on validation gave macro-F1 0.788 at w_I = 0 (text only) and 0.795 at w_I = 0.1–0.3; on ties the smallest w_I is chosen.
-* **Threshold τ:** the documented rule is "lowest τ with ≥ 0.90 precision on auto-routed validation complaints". Unconstrained, it gives τ = 0.30, but probing showed that would auto-route content-free complaints ("something is wrong near the park") at 0.40 confidence. A **majority floor τ ≥ 0.50** was therefore added, giving **τ = 0.50**.
-* **System-level result on the test pairs:** 74.9% auto-routed at **97.0% accuracy**; 25.1% sent to manual review (64 LOW_CONFIDENCE, 3 MODALITY_CONFLICT).
-* Plots: `reports/figures/fusion_tuning.png` and `fusion_cm_*.png`.
+| Text paired with the photos | Text only | Image only | **Late fusion** |
+|---|---|---|---|
+| synthetic test-split text | 0.965 | 0.797 | **0.978** |
+| realistic hand-written v2 text | 0.953 | 0.797 | **0.980** |
+
+* **Weights:** grid search on validation (macro-F1, ties broken by lowest log-loss) → **w_T = 0.6, w_I = 0.4** (validation macro-F1 0.991 vs 0.969 for text alone) — the values the design document proposed, now justified by data.
+* **Uncertain text (v2):** if the text model is unsure (max p_T < τ) a good photo is always used, with its own tuned weight **w_I,uncertain = 0.7**. Safeguard: if the photo *changes* the category of an unsure text, the complaint shows the photo-based category but goes to review (`IMAGE_DECIDED`).
+* **Threshold τ:** lowest τ with ≥ 0.90 precision on auto-routed validation complaints, with a majority floor τ ≥ 0.50 (unconstrained it would be 0.30, which auto-routed content-free complaints) → **τ = 0.50**.
+* **System level on the test pairs:** 87.5 % auto-routed at **99.8 % accuracy**; 12.5 % sent to review (32 MODALITY_CONFLICT, 18 LOW_CONFIDENCE, 7 IMAGE_DECIDED, 7 OTHER_CATEGORY).
+* Plots: `reports/figures/fusion_tuning.png`, `fusion_cm_*.png`.
 
 These numbers come from synthetic text and simulated text–image pairs; see *Known limitations*.
+
+## 6b. Interface features
+
+* **Indian languages:** language menu on every page (top-right) — Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali, Gujarati, Punjabi, Odia, Assamese, Urdu, Maithili, Sanskrit, Konkani, Nepali, Sindhi, Dogri, Manipuri, Kashmiri, Santali, Bodo, Bhojpuri, Tulu, Mizo, Khasi. Loaded only when chosen; the choice is remembered across pages; complaint IDs stay in English.
+* **Page transitions:** content fades out when you leave a page and rises in on the next one (respects the OS "reduce motion" setting).
+* **Clear timelines:** every complaint shows its progress stages and an "expected to be addressed between … and …" window.
 
 ## 7. Database setup
 
@@ -218,7 +233,7 @@ These accounts exist only for demonstration; change or deactivate them before an
 | Duplicates | same category, within the time window (7 days), Haversine ≤ D (100 m; 200 m for water/drainage), and (cosine ≥ 0.40 **or** ≤ 25 m); top 3 flags; never deletes |
 | Routing | category → department map (editable) → active officer with the fewest Assigned/In Progress complaints |
 | Lifecycle | Submitted → Under Verification → Assigned → In Progress → Resolved / Rejected (+ Assigned → Under Verification when misrouted); every change is written to the history table |
-| SLA (simulated) | Critical 24 h · High 72 h · Medium 7 days · Low 14 days; level 2 at +50 % of the SLA period; APScheduler every 5 min; UNIQUE(complaint, level) prevents repeated escalations |
+| SLA (simulated) | target windows Critical 24 h · High 3–4 days · Medium 8–10 days · Low 14–15 days (deadline = end of window: 24 h / 4 d / 10 d / 15 d); level 2 at +50 % of the SLA period; APScheduler every 5 min; UNIQUE(complaint, level) prevents repeated escalations |
 | Security | Werkzeug salted hashes, Flask-Login sessions (strong protection), CSRF on every form and API call, role decorators, record-level access checks, upload extension + MIME + magic bytes + decode + 5 MB checks, random file names outside `/static`, generic login errors, security headers |
 
 ## 11. Testing
@@ -230,8 +245,9 @@ The suite uses the **real trained models** with an in-memory database. It covers
 
 ## 12. Known limitations
 
-* **Synthetic text data.** All text is synthetic (template + hand-written). Test scores measure generalisation to unseen *phrasing*, not to real citizen complaints. Real complaints will be messier, multilingual (Kannada/Hinglish) and longer.
-* **Image classes S are limited** to Road/Pothole, Garbage and Traffic Signal. Six categories are text-only. The Traffic Signal images are New York street photos, not Bengaluru ones. An image classifier recognises visual patterns; it does not prove that a complaint is genuine.
+* **Synthetic text data.** All text is synthetic (template + hand-written). Test scores measure generalisation to unseen *phrasing*, not to real citizen complaints. Real complaints will be messier and longer.
+* **Translation is for the interface.** The language menu translates the pages into 26 Indian languages with Google's free website translator (needs internet; machine translation quality). Complaint *descriptions* must still be written in English, because the text model is English-only.
+* **Image data quality varies by class.** The five Wikimedia Commons classes contain some label noise even after filtering (Water Leakage and Drainage are weakest, F1 ≈ 0.67–0.72); Traffic Signal photos are from New York, many Commons photos are from Europe/USA rather than Bengaluru. An image classifier recognises visual patterns; it does not prove that a complaint is genuine.
 * **Paired multimodal evaluation is simulated** by pairing dataset images with same-category text. No real paired citizen complaints exist, so the fusion gain should be read as indicative.
 * **Priority is rule-based** (no reliable severity labels). SLA values, departments and the service-area polygon are simulations.
 * Duplicate thresholds are the initial design values; they were not tuned on hand-labelled complaint pairs.

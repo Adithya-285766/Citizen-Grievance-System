@@ -27,6 +27,12 @@
     {{ mrow('Text only', fusion.test.text_only) }}
     {{ mrow('Image only', fusion.test.image_only, 'image classes only') }}
     {{ mrow('Late fusion', fusion.test.fused, 'w_I=' ~ fusion.selected.w_image) }}
+    {% if fusion.test_handwritten_pairs %}
+    <tr><td colspan="7" class="small fw-semibold text-muted pt-3">Same test photos paired with realistic hand-written complaints (v2):</td></tr>
+    {{ mrow('Text only', fusion.test_handwritten_pairs.text_only) }}
+    {{ mrow('Image only', fusion.test_handwritten_pairs.image_only, 'image classes only') }}
+    {{ mrow('Late fusion', fusion.test_handwritten_pairs.fused, 'uncertain-text w_I=' ~ fusion.selected.w_image_uncertain) }}
+    {% endif %}
   </tbody></table></div>
   <div class="card-body small text-muted border-top">{{ fusion.protocol }}</div>
 </div>

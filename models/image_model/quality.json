@@ -1,17 +1,17 @@
 {
-  "blur_min": 49.64699999999999,
-  "brightness_min": 34.416,
+  "blur_min": 60.0,
+  "brightness_min": 48.449799999999996,
   "derived_from": "2nd percentile of validation photos (clipped to sane bounds)",
   "val_blur_percentiles": {
-    "1": 25.5,
-    "2": 49.6,
-    "5": 201.3,
-    "50": 1885.5
+    "1": 36.3,
+    "2": 137.1,
+    "5": 369.1,
+    "50": 2299.2
   },
   "val_brightness_percentiles": {
-    "1": 25.1,
-    "2": 34.4,
-    "5": 50.3,
-    "50": 133.2
+    "1": 36.2,
+    "2": 48.4,
+    "5": 68.2,
+    "50": 129.6
   }
 }

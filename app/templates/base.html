@@ -5,30 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}CivicResolve{% endblock %} · AI Citizen Grievance System</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230e9f8e'/%3E%3Cpath d='M8 24V12l8-5 8 5v12h-5v-7h-6v7z' fill='white'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='vendor/bootstrap-icons.min.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   {% block head %}{% endblock %}
 </head>
 <body>
+
+
 {% if current_user.is_authenticated and not public_page %}
   {% set ep = request.endpoint or '' %}
-  <aside class="app-sidebar">
+  <aside class="app-sidebar" id="appSidebar">
     <a class="brand" href="{{ url_for('main.index') }}">
       <span class="logo"><i class="bi bi-buildings"></i></span>
-      <span>CivicResolve<small>AI Grievance Management</small></span>
+      <span><span class="notranslate">CivicResolve</span><small>AI Grievance Management</small></span>
     </a>
     <nav class="nav flex-column py-2">
       {% if current_user.role == 'citizen' %}
         <div class="nav-section">Citizen</div>
         <a class="nav-link {% if ep == 'citizen.dashboard' %}active{% endif %}" href="{{ url_for('citizen.dashboard') }}"><i class="bi bi-grid-1x2"></i>Dashboard</a>
-        <a class="nav-link {% if ep == 'citizen.new_complaint' %}active{% endif %}" href="{{ url_for('citizen.new_complaint') }}"><i class="bi bi-plus-circle"></i>Submit complaint</a>
+        <a class="nav-link {% if ep == 'citizen.new_complaint' %}active{% endif %}" href="{{ url_for('citizen.new_complaint') }}"><i class="bi bi-plus-circle"></i>Report an issue</a>
         <a class="nav-link {% if ep in ('citizen.my_complaints','citizen.track') %}active{% endif %}" href="{{ url_for('citizen.my_complaints') }}"><i class="bi bi-list-check"></i>My complaints</a>
       {% elif current_user.role == 'officer' %}
-        <div class="nav-section">{{ current_user.department.code if current_user.department else 'Officer' }}</div>
-        <a class="nav-link {% if ep == 'officer.queue' and not request.args.get('overdue') %}active{% endif %}" href="{{ url_for('officer.queue') }}"><i class="bi bi-inboxes"></i>Department queue</a>
+        <div class="nav-section">{{ current_user.department.name if current_user.department else 'Officer' }}</div>
+        <a class="nav-link {% if ep == 'officer.queue' and not request.args.get('overdue') and request.args.get('status') != 'Resolved' %}active{% endif %}" href="{{ url_for('officer.queue') }}"><i class="bi bi-inboxes"></i>Work queue</a>
         <a class="nav-link {% if request.args.get('overdue') %}active{% endif %}" href="{{ url_for('officer.queue', overdue=1, status='open') }}"><i class="bi bi-alarm"></i>Overdue</a>
-        <a class="nav-link" href="{{ url_for('officer.queue', status='Resolved') }}"><i class="bi bi-check2-circle"></i>Resolved</a>
+        <a class="nav-link {% if request.args.get('status') == 'Resolved' %}active{% endif %}" href="{{ url_for('officer.queue', status='Resolved') }}"><i class="bi bi-check2-circle"></i>Resolved</a>
       {% else %}
         <div class="nav-section">Overview</div>
         <a class="nav-link {% if ep == 'admin.dashboard' %}active{% endif %}" href="{{ url_for('admin.dashboard') }}"><i class="bi bi-speedometer2"></i>Dashboard</a>
@@ -39,15 +42,15 @@
         <div class="nav-section">Configuration</div>
         <a class="nav-link {% if ep == 'admin.departments' %}active{% endif %}" href="{{ url_for('admin.departments') }}"><i class="bi bi-diagram-3"></i>Departments</a>
         <a class="nav-link {% if ep == 'admin.officers' %}active{% endif %}" href="{{ url_for('admin.officers') }}"><i class="bi bi-people"></i>Officers</a>
-        <div class="nav-section">AI</div>
+        <div class="nav-section">Artificial intelligence</div>
         <a class="nav-link {% if ep == 'admin.models_page' %}active{% endif %}" href="{{ url_for('admin.models_page') }}"><i class="bi bi-cpu"></i>Model evaluation</a>
         <a class="nav-link {% if ep == 'admin.playground' %}active{% endif %}" href="{{ url_for('admin.playground') }}"><i class="bi bi-magic"></i>AI playground</a>
       {% endif %}
     </nav>
     <div class="sidebar-foot">
       <div class="d-flex align-items-center gap-2 mb-2">
-        <span class="avatar">{{ current_user.full_name[:1] }}</span>
-        <div class="lh-sm"><div class="text-white">{{ current_user.full_name }}</div><small class="text-capitalize">{{ current_user.role }}</small></div>
+        <span class="avatar notranslate">{{ current_user.full_name[:1] }}</span>
+        <div class="lh-sm"><div class="text-white fw-semibold notranslate">{{ current_user.full_name }}</div><small class="text-capitalize">{{ current_user.role }}</small></div>
       </div>
       <form method="post" action="{{ url_for('auth.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
@@ -55,39 +58,46 @@
       </form>
     </div>
   </aside>
+  <div class="sidebar-backdrop" data-toggle-sidebar></div>
   <div class="app-main">
     <header class="app-topbar">
       <button class="btn btn-light d-lg-none" data-toggle-sidebar aria-label="Menu"><i class="bi bi-list"></i></button>
-      <h1>{% block page_title %}{% endblock %}</h1>
-      <div class="ms-auto d-flex align-items-center gap-2">{% block top_actions %}{% endblock %}</div>
+      <div class="min-w-0">
+        <div class="crumb">{% block crumb %}{{ current_user.role|capitalize }} portal{% endblock %}</div>
+        <h1 class="text-truncate">{% block page_title %}{% endblock %}</h1>
+      </div>
+      <div class="ms-auto d-flex align-items-center gap-2 flex-wrap justify-content-end">{% block top_actions %}{% endblock %}{% set lang_dark = false %}{% include 'partials/_lang.html' %}</div>
     </header>
-    <main class="app-content">
+    <main class="app-content page-enter">
       {% include "partials/_flash.html" %}
       {% block content %}{% endblock %}
     </main>
-    <footer class="app-footer">
-      Simulated municipal grievance prototype · BMSCE AIML Mini Project · departments, SLAs and data are for demonstration only and are not connected to any government system.
+    <footer class="app-footer d-flex flex-wrap gap-2 justify-content-between">
+      <span>CivicResolve · simulated municipal grievance prototype · BMSCE AIML Mini Project</span>
+      <span>Departments, deadlines and data are for demonstration only and are not connected to any government system.</span>
     </footer>
   </div>
 {% else %}
-  {% block public %}{% endblock %}
+  <div class="public-page">{% block public %}{% endblock %}</div>
 {% endif %}
 
 <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
-    <div class="modal-header"><h5 class="modal-title"><i class="bi bi-question-circle text-warning me-2"></i>Please confirm</h5>
+    <div class="modal-header border-0 pb-0"><h5 class="modal-title"><i class="bi bi-question-circle text-warning me-2"></i>Please confirm</h5>
       <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button></div>
     <div class="modal-body confirm-text"></div>
-    <div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+    <div class="modal-footer border-0 pt-0"><button class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
       <button class="btn btn-teal confirm-yes">Yes, continue</button></div>
   </div></div>
 </div>
 <div class="loading-overlay" id="loadingOverlay"><div class="text-center">
   <div class="spinner-border mb-3" style="width:3rem;height:3rem"></div>
   <div class="loading-text fw-semibold">Working...</div></div></div>
+<div id="google_translate_element" aria-hidden="true"></div>
 
 <script src="{{ url_for('static', filename='vendor/bootstrap.bundle.min.js') }}"></script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="{{ url_for('static', filename='js/translate.js') }}"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

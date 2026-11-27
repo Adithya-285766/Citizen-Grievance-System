@@ -1,0 +1,109 @@
+complaint_text,category,source_type
+"the road outside my office has a crater, my car's bumper broke today",Road/Pothole,synthetic_handwritten_v2
+Pothols all over 7th cross after the rains,Road/Pothole,synthetic_handwritten_v2
+"Walking on the pavement is impossible, slabs are missing and uneven",Road/Pothole,synthetic_handwritten_v2
+Big hole in the middle of the lane near the dairy,Road/Pothole,synthetic_handwritten_v2
+The asphalt has washed away and only mud remains,Road/Pothole,synthetic_handwritten_v2
+road very bad pls repair fast,Road/Pothole,synthetic_handwritten_v2
+"Contractor dug up the street for cables, never closed it properly",Road/Pothole,synthetic_handwritten_v2
+two wheeler riders are falling into the pit near the signal free corridor,Road/Pothole,synthetic_handwritten_v2
+footpth near metro station is cracked and dangerous for walkers,Road/Pothole,synthetic_handwritten_v2
+The median strip on the highway is broken in many places,Road/Pothole,synthetic_handwritten_v2
+Uneven patchwork on the road is causing bikes to slip,Road/Pothole,synthetic_handwritten_v2
+Huge potole infront of apartment gate,Road/Pothole,synthetic_handwritten_v2
+"Garbage pile at the corner of 3rd main, nobody clears it",Garbage,synthetic_handwritten_v2
+Pourakarmikas have not swept our road this week,Garbage,synthetic_handwritten_v2
+Bags of household trash thrown near the transformer yard,Garbage,synthetic_handwritten_v2
+"The waste collection auto did not come, bins are full",Garbage,synthetic_handwritten_v2
+coconut shells and flowers dumped after the festival,Garbage,synthetic_handwritten_v2
+Garbge dump near school smells awful,Garbage,synthetic_handwritten_v2
+"Shops throw their waste on the road at night, mess every morning",Garbage,synthetic_handwritten_v2
+Construction rubble and plastic dumped in the empty plot,Garbage,synthetic_handwritten_v2
+the community dustbin is broken and waste is scattered,Garbage,synthetic_handwritten_v2
+Rotten vegetables thrown outside the market,Garbage,synthetic_handwritten_v2
+nobody collecting wet waste since monday,Garbage,synthetic_handwritten_v2
+heaps of trash next to the bus depot,Garbage,synthetic_handwritten_v2
+"When it rains, the whole lane fills with water because the channel is choked",Drainage,synthetic_handwritten_v2
+Black sewage water is bubbling out of the manhole,Drainage,synthetic_handwritten_v2
+The open gutter near my house is full of plastic and stinks,Drainage,synthetic_handwritten_v2
+UGD overflow in front of the temple,Drainage,synthetic_handwritten_v2
+"Stagnant water near the park, mosquitoes are breeding",Drainage,synthetic_handwritten_v2
+drainge water entering the ground floor of our building,Drainage,synthetic_handwritten_v2
+The culvert under the road is blocked with silt,Drainage,synthetic_handwritten_v2
+Nala behind our colony has not been cleaned for months,Drainage,synthetic_handwritten_v2
+toilet waste water flowing on the street from a broken chamber,Drainage,synthetic_handwritten_v2
+"Every monsoon our underpass floods, drains are useless",Drainage,synthetic_handwritten_v2
+Sewer smell is unbearable near the school,Drainage,synthetic_handwritten_v2
+The storm water drain cover has collapsed,Drainage,synthetic_handwritten_v2
+Drinking water pipe broken near the bakery and water gushing out,Water Leakage/Supply,synthetic_handwritten_v2
+We get water only once a week now,Water Leakage/Supply,synthetic_handwritten_v2
+"Tap water looks brown and smells, we cannot drink it",Water Leakage/Supply,synthetic_handwritten_v2
+leakage from the water main for 3 days wasting so much water,Water Leakage/Supply,synthetic_handwritten_v2
+No Cauvery water since last Thursday,Water Leakage/Supply,synthetic_handwritten_v2
+The valve near the park is spraying water day and night,Water Leakage/Supply,synthetic_handwritten_v2
+watr supply not coming to our street,Water Leakage/Supply,synthetic_handwritten_v2
+"Water pressure is so weak that it does not reach the first floor",Water Leakage/Supply,synthetic_handwritten_v2
+The sump overflow pipe from the public tank is leaking,Water Leakage/Supply,synthetic_handwritten_v2
+broken water line under the road is making it wet all the time,Water Leakage/Supply,synthetic_handwritten_v2
+Our area has had no water for three days,Water Leakage/Supply,synthetic_handwritten_v2
+Public tap leaking near the bus shelter,Water Leakage/Supply,synthetic_handwritten_v2
+"Lamps on the main road are not lit, very dark",Streetlight,synthetic_handwritten_v2
+The light on pole 12 keeps going on and off,Streetlight,synthetic_handwritten_v2
+streetlites in our lane dead for 2 weeks,Streetlight,synthetic_handwritten_v2
+"No lighting near the lake path, people avoid walking there",Streetlight,synthetic_handwritten_v2
+Bulb of the street lamp needs to be changed,Streetlight,synthetic_handwritten_v2
+The new LED lamps stopped working after one month,Streetlight,synthetic_handwritten_v2
+street light is on even in the afternoon,Streetlight,synthetic_handwritten_v2
+Darkness on the stretch near the cemetery due to broken lights,Streetlight,synthetic_handwritten_v2
+lamp post not working near my house,Streetlight,synthetic_handwritten_v2
+High mast lamp at the circle is off,Streetlight,synthetic_handwritten_v2
+The lights under the flyover are not glowing,Streetlight,synthetic_handwritten_v2
+Streetlight broken near the park entrance,Streetlight,synthetic_handwritten_v2
+A gulmohar tree crashed on the road after the storm,Fallen Tree,synthetic_handwritten_v2
+Huge branch broke and is lying across the street,Fallen Tree,synthetic_handwritten_v2
+The rain tree near the school is uprooted,Fallen Tree,synthetic_handwritten_v2
+tree fell on my car last night,Fallen Tree,synthetic_handwritten_v2
+"An old tree is tilting dangerously towards the houses",Fallen Tree,synthetic_handwritten_v2
+Fallen trunk blocking the entrance to our layout,Fallen Tree,synthetic_handwritten_v2
+trees branches lying on footpath after wind,Fallen Tree,synthetic_handwritten_v2
+The coconut tree collapsed on the compound wall,Fallen Tree,synthetic_handwritten_v2
+Please remove the tree that fell near the bus stop,Fallen Tree,synthetic_handwritten_v2
+A dried tree may fall on the road anytime,Fallen Tree,synthetic_handwritten_v2
+tre fallen on the road vehicles cannot move,Fallen Tree,synthetic_handwritten_v2
+Uprooted neem tree near the temple,Fallen Tree,synthetic_handwritten_v2
+Naked wires hanging from the pole near the playground,Electrical Hazard,synthetic_handwritten_v2
+"The transformer burst with a loud sound, smoke everywhere",Electrical Hazard,synthetic_handwritten_v2
+My neighbour got a shock from the iron gate touching a cable,Electrical Hazard,synthetic_handwritten_v2
+Electric pole is about to collapse on the road,Electrical Hazard,synthetic_handwritten_v2
+cable lying on the wet road after the rain,Electrical Hazard,synthetic_handwritten_v2
+The feeder box is open and kids are playing nearby,Electrical Hazard,synthetic_handwritten_v2
+sparks coming from overhead wires,Electrical Hazard,synthetic_handwritten_v2
+Power cables touching the tree branches near the school,Electrical Hazard,synthetic_handwritten_v2
+High tension wire sagging over the houses,Electrical Hazard,synthetic_handwritten_v2
+electrcal wire fell on the road very dangerous,Electrical Hazard,synthetic_handwritten_v2
+The meter board on the street pole is burning,Electrical Hazard,synthetic_handwritten_v2
+Current passing through the street light pole,Electrical Hazard,synthetic_handwritten_v2
+The signal at Silk Board is not working since morning,Traffic Signal,synthetic_handwritten_v2
+"Traffic lights at the junction show red in all directions",Traffic Signal,synthetic_handwritten_v2
+signl at the circle is blinking yellow only,Traffic Signal,synthetic_handwritten_v2
+The pedestrian crossing light near the hospital is broken,Traffic Signal,synthetic_handwritten_v2
+Countdown timer at the signal is not working,Traffic Signal,synthetic_handwritten_v2
+"The traffic light was knocked down by a lorry",Traffic Signal,synthetic_handwritten_v2
+Traffic signal dead after the rain,Traffic Signal,synthetic_handwritten_v2
+The green light lasts only five seconds at our junction,Traffic Signal,synthetic_handwritten_v2
+traffic lights not functioning near the mall,Traffic Signal,synthetic_handwritten_v2
+Signal lamps are hidden behind a hoarding,Traffic Signal,synthetic_handwritten_v2
+The right turn arrow signal is not glowing,Traffic Signal,synthetic_handwritten_v2
+Junction signal stuck causing a huge jam,Traffic Signal,synthetic_handwritten_v2
+Too many street dogs near the school,Other,synthetic_handwritten_v2
+The marriage hall plays music till 2 am,Other,synthetic_handwritten_v2
+Vehicles parked on the footpath outside the hospital,Other,synthetic_handwritten_v2
+The park benches are broken and nobody maintains it,Other,synthetic_handwritten_v2
+My property tax receipt is not generated online,Other,synthetic_handwritten_v2
+Cows are roaming on the main road,Other,synthetic_handwritten_v2
+Hawkers have occupied the whole pavement,Other,synthetic_handwritten_v2
+The public toilet near the market has no water and is filthy,Other,synthetic_handwritten_v2
+Mosquito menace in our ward please do fogging,Other,synthetic_handwritten_v2
+illegal construction next door without permission,Other,synthetic_handwritten_v2
+Need help with my birth certificate correction,Other,synthetic_handwritten_v2
+Monkeys are stealing food from houses,Other,synthetic_handwritten_v2

@@ -1,0 +1,7 @@
+{# Language picker - translates the whole interface into Indian languages (see static/js/translate.js) #}
+<div class="dropdown notranslate" translate="no">
+  <button class="btn btn-sm {{ 'btn-outline-light' if lang_dark else 'btn-light' }} lang-btn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Translate this page into an Indian language">
+    <i class="bi bi-translate"></i><span class="lang-current">English</span>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end lang-menu" data-lang-menu></ul>
+</div>

@@ -97,3 +97,20 @@ def test_weights_normalised(tmp_path):
     cfg = F.load_config(p)
     assert cfg["w_text"] + cfg["w_image"] == pytest.approx(1.0)
     assert cfg["w_text"] == pytest.approx(0.75)
+
+
+def test_uncertain_text_uses_photo_but_needs_confirmation():
+    cfg = {**CFG, "w_image_uncertain": 0.9}
+    pT = {c: 0.1 for c in CATEGORIES}   # unsure text: top class 'Other' at only 0.2
+    pT["Other"] = 0.2
+    pI = {"Road/Pothole": 0.87, "Garbage": 0.1, "Traffic Signal": 0.03}
+    r = F.fuse(pT, pI, "OK", True, cfg)
+    assert r.mode == F.FUSED and r.category == "Road/Pothole"
+    assert r.needs_review and r.reason == F.R_IMAGE_DECIDED
+
+
+def test_confident_text_outside_image_classes_ignores_photo():
+    pT = dist(Streetlight=0.9)
+    pI = {"Road/Pothole": 0.95, "Garbage": 0.03, "Traffic Signal": 0.02}
+    r = F.fuse(pT, pI, "OK", True, {**CFG, "w_image_uncertain": 0.9})
+    assert r.mode == F.TEXT_ONLY_IMAGE_NA and r.category == "Streetlight"

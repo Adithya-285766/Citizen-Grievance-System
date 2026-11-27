@@ -1,7 +1,6 @@
 """JSON endpoints: AI prediction (text / image / multimodal) and dashboard stats.
 Session-authenticated and CSRF-protected (X-CSRFToken header)."""
 import os
-import tempfile
 
 from flask import Blueprint, current_app, jsonify, request
 from flask_login import login_required

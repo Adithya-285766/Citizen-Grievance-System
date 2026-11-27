@@ -55,7 +55,9 @@ class Config:
     TITLE_MAX = 120
 
     # SLA - project-defined simulated deadlines (Table 17), in hours
-    SLA_HOURS = {"Critical": 24, "High": 72, "Medium": 168, "Low": 336}
+    # target window shown to citizens (earliest, latest) in hours; the deadline is the latest value
+    SLA_WINDOW_HOURS = {"Critical": (24, 24), "High": (72, 96), "Medium": (192, 240), "Low": (336, 360)}
+    SLA_HOURS = {k: v[1] for k, v in SLA_WINDOW_HOURS.items()}  # deadline: 24 h / 4 d / 10 d / 15 d
     # demo mode: SLA_TIME_SCALE = 60 makes one SLA hour pass in one real minute
     SLA_TIME_SCALE = float(os.environ.get("SLA_TIME_SCALE", "1"))
     SLA_CHECK_MINUTES = 5

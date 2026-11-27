@@ -12,8 +12,8 @@ from app.services.text_preprocessing import CATEGORIES
 def main():
     tm = TextModel(MODELS / "text_model" / "text_model_v1.joblib")
     df = pd.read_csv(ROOT / "dataset" / "text" / "processed_text_splits.csv")
-    hw = pd.read_csv(ROOT / "dataset" / "text" / "handwritten_complaints.csv")
-    for name, d in (("TEST (phrase/template-disjoint)", df[df.split == "test"]), ("HAND-WRITTEN", hw)):
+    hw = pd.read_csv(ROOT / "dataset" / "text" / "handwritten_complaints_v2.csv")
+    for name, d in (("TEST (phrase/template-disjoint)", df[df.split == "test"]), ("HAND-WRITTEN v2", hw)):
         t0 = time.perf_counter()
         pred = tm.pipeline.predict(d.complaint_text)
         ms = (time.perf_counter() - t0) / len(d) * 1000

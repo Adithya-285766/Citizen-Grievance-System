@@ -1,5 +1,5 @@
 """Jinja helpers: badges, date formatting, review-reason text."""
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from .services.fusion import REVIEW_REASON_TEXT
 
@@ -47,10 +47,31 @@ def register(app):
             return f"{h}h {m}m"
         return f"{max(m, 1)}m"
 
+    def sla_window(c):
+        """(earliest, latest) expected resolution time for the complaint's priority."""
+        if not c.created_at or not c.priority:
+            return None, None
+        lo, hi = app.config["SLA_WINDOW_HOURS"].get(c.priority, (None, None))
+        if hi is None:
+            return None, c.due_at
+        scale = max(app.config.get("SLA_TIME_SCALE", 1.0), 1e-9)
+        return c.created_at + timedelta(hours=lo / scale), c.due_at
+
+    def sla_label(priority):
+        lo, hi = app.config["SLA_WINDOW_HOURS"].get(priority, (0, 0))
+        if lo == hi:
+            return f"{hi} hours" if hi < 48 else f"{hi // 24} days"
+        return f"{lo // 24}-{hi // 24} days"
+
+    def photo_ok(c):
+        """True when the complaint's photo file still exists in the upload folder."""
+        return bool(c.image_path) and (app.config["UPLOAD_FOLDER"] / c.image_path).is_file()
+
     @app.context_processor
     def helpers():
         return {"status_class": lambda s: STATUS_CLASS.get(s, "secondary"),
                 "priority_class": lambda p: PRIORITY_CLASS.get(p, "secondary"),
                 "reason_text": lambda r: REVIEW_REASON_TEXT.get(r, r or ""),
                 "mode_text": lambda m: MODE_TEXT.get(m, m or "-"),
-                "now": datetime.now}
+                "now": datetime.now, "sla_window": sla_window, "sla_label": sla_label,
+                "photo_ok": photo_ok}

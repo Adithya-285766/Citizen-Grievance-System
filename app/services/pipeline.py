@@ -35,6 +35,13 @@ def point_in_polygon(lat, lon, poly):
     return inside
 
 
+def complaint_text(c):
+    """Text the AI reads: title + description (the title often names the problem,
+    e.g. title "Traffic signal not working", description "Blinking at main road")."""
+    title = (c.title or "").strip()
+    return f"{title}. {c.description}" if title else c.description
+
+
 def _cat(name):
     return Category.query.filter_by(name=name).first()
 
@@ -42,7 +49,7 @@ def _cat(name):
 def _apply_priority(c, category, actor_note=None):
     cfg = current_app.config
     dups = open_duplicate_count(c) if c.complaint_id else 0
-    p, reason, rule = assign_priority(c.description, category.name, category.base_priority,
+    p, reason, rule = assign_priority(complaint_text(c), category.name, category.base_priority,
                                       cfg["URGENCY_GROUPS"], cfg["HAZARD_RULES"], dups)
     c.priority, c.priority_reason, c.priority_rule = p, reason, rule
     c.due_at = compute_due(c, cfg["SLA_HOURS"], cfg["SLA_TIME_SCALE"])
@@ -93,7 +100,7 @@ def process_complaint(c):
     image_full = str(cfg["UPLOAD_FOLDER"] / c.image_path) if c.image_path else None
 
     try:
-        r = ai.classify(c.description, image_full, in_area=c.in_service_area)
+        r = ai.classify(complaint_text(c), image_full, in_area=c.in_service_area)
         fr = r["fusion"]
     except Exception:
         log.exception("AI classification failed")
@@ -101,7 +108,7 @@ def process_complaint(c):
 
     if fr is None:      # model error: try text alone, then manual review
         try:
-            t = ai.predict_text(c.description)
+            t = ai.predict_text(complaint_text(c))
             fr = F.FusionResult(t["category"], t["confidence"], F.TEXT_ONLY, True, F.R_MODEL_ERROR, t["probs"])
             r = {"text": t, "image": None, "ms": None}
         except Exception:

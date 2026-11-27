@@ -1,11 +1,14 @@
 {% extends "base.html" %}
 {% set public_page = true %}
-{% block title %}Welcome{% endblock %}
+{% block title %}Report civic issues{% endblock %}
 {% block public %}
 <nav class="navbar navbar-expand-lg navbar-dark landing-nav sticky-top">
   <div class="container">
-    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#"><span class="rounded-3 d-inline-grid" style="width:32px;height:32px;background:#0f9d8a;place-items:center"><i class="bi bi-buildings"></i></span>CivicResolve</a>
-    <div class="ms-auto d-flex gap-2">
+    <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="#"><span class="rounded-3 d-inline-grid" style="width:34px;height:34px;background:linear-gradient(135deg,#14c2ad,#0e9f8e);place-items:center"><i class="bi bi-buildings"></i></span><span class="notranslate">CivicResolve</span></a>
+    <div class="ms-auto d-flex gap-2 align-items-center">
+      <a href="#how" class="nav-link text-white-50 d-none d-md-inline px-2">How it works</a>
+      <a href="#timelines" class="nav-link text-white-50 d-none d-md-inline px-2">Response times</a>
+      {% set lang_dark = true %}{% include "partials/_lang.html" %}
       <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-sm px-3">Log in</a>
       <a href="{{ url_for('auth.register') }}" class="btn btn-teal btn-sm px-3">Register</a>
     </div>
@@ -15,24 +18,32 @@
 <section class="hero">
   <div class="container">
     <div class="row align-items-center g-5">
-      <div class="col-lg-7">
-        <span class="badge rounded-pill text-bg-light text-teal mb-3"><i class="bi bi-stars me-1"></i>Multimodal AI · Text + Image late fusion</span>
-        <h1>AI-Powered Citizen Grievance Management System</h1>
-        <p class="lead mt-3">Report potholes, garbage, blocked drains, water leaks, broken streetlights, fallen trees, electrical hazards and faulty traffic signals. AI reads your description and photo, sets a priority, checks for duplicates and routes the complaint to the right department.</p>
-        <div class="d-flex flex-wrap gap-2 mt-4">
+      <div class="col-lg-7 stagger">
+        <span class="badge rounded-pill text-bg-light text-teal mb-3 px-3 py-2"><i class="bi bi-stars me-1"></i>AI-powered · Text + photo understanding</span>
+        <h1>Report a civic problem.<br>We'll get it to the right team.</h1>
+        <p class="lead mt-3 mb-4">Potholes, garbage, blocked drains, water leaks, dark streets, fallen trees, dangerous wires or broken signals — describe it, add a photo, and our AI sends it to the responsible department with the right priority. Track every step until it is fixed.</p>
+        <div class="d-flex flex-wrap gap-2">
           <a href="{{ url_for('auth.register') }}" class="btn btn-teal btn-lg px-4"><i class="bi bi-megaphone me-2"></i>Report an issue</a>
-          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4">Track my complaint</a>
+          <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-4"><i class="bi bi-search me-2"></i>Track my complaint</a>
+        </div>
+        <div class="trust-row d-flex flex-wrap gap-4 mt-4">
+          <span><i class="bi bi-translate me-1"></i>Available in 20+ Indian languages</span>
+          <span><i class="bi bi-shield-check me-1"></i>Never rejected automatically</span>
+          <span><i class="bi bi-clock-history me-1"></i>Clear resolution timelines</span>
         </div>
       </div>
       <div class="col-lg-5">
-        <div class="hero-card">
-          <div class="small text-uppercase text-white-50 mb-2">How a complaint is decided</div>
-          <div class="font-monospace small mb-3">p<sub>F</sub> = w<sub>T</sub>·p<sub>T</sub> + w<sub>I</sub>·p<sub>I</sub></div>
-          {% for icon, t, d in [('bi-chat-square-text','Text model','TF-IDF + Logistic Regression over 9 categories'),
-                                ('bi-camera','Image model','MobileNetV2 transfer learning (CPU)'),
-                                ('bi-intersect','Late fusion','Weighted sum + confidence & conflict checks'),
-                                ('bi-person-check','Human in the loop','Uncertain cases go to an administrator')] %}
-          <div class="d-flex gap-3 align-items-start mb-3"><i class="bi {{ icon }} fs-4 text-info"></i><div><div class="fw-semibold">{{ t }}</div><div class="small text-white-50">{{ d }}</div></div></div>
+        <div class="hero-card stagger">
+          <div class="small text-uppercase text-white-50 fw-semibold mb-3">What happens to your complaint</div>
+          {% for icon, t, d in [('bi-chat-square-text','You describe it','Text, optional photo and location'),
+                                ('bi-cpu','AI understands it','Reads your words and photo together'),
+                                ('bi-sort-down','Priority is set','Dangerous issues go to the top'),
+                                ('bi-building-check','Right department','Assigned to an officer instantly'),
+                                ('bi-graph-up-arrow','You track progress','Live status and expected date')] %}
+          <div class="d-flex gap-3 align-items-start mb-3">
+            <span class="d-inline-grid rounded-3 flex-shrink-0" style="width:38px;height:38px;place-items:center;background:rgba(45,212,191,.16)"><i class="bi {{ icon }} text-info"></i></span>
+            <div><div class="fw-semibold text-white">{{ t }}</div><div class="small text-white-50">{{ d }}</div></div>
+          </div>
           {% endfor %}
         </div>
       </div>
@@ -40,19 +51,16 @@
   </div>
 </section>
 
-<section class="py-5">
+<section class="py-5" id="how">
   <div class="container">
-    <h2 class="fw-bold text-center mb-2">Main features</h2>
-    <p class="text-center text-muted mb-4">A complete grievance workflow from submission to resolution</p>
-    <div class="row g-4">
-      {% for icon, color, t, d in [
-        ('bi-cpu','blue','Multimodal classification','Text and photo are classified separately and combined by weighted late fusion with a tuned confidence threshold.'),
-        ('bi-exclamation-diamond','red','Priority & hazard rules','Critical / High / Medium / Low from category rules, urgency keywords and hazard overrides such as exposed live wires.'),
-        ('bi-files','purple','Duplicate detection','TF-IDF similarity, Haversine distance and a time window flag repeated reports. Officers confirm or dismiss them; nothing is deleted.'),
-        ('bi-diagram-3','teal','Department routing','Routed to the mapped simulated department and to the officer with the fewest open complaints.'),
-        ('bi-alarm','amber','SLA & escalation','Priority-based deadlines with two escalation levels and a complete escalation history.'),
-        ('bi-bar-chart','green','Analytics dashboard','Live charts by category, department, priority, status, trend and average resolution time.')] %}
-      <div class="col-md-6 col-lg-4"><div class="card feature"><div class="icon ic-{{ color }}"><i class="bi {{ icon }}"></i></div><h5 class="fw-semibold">{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div></div>
+    <div class="text-center mb-5"><div class="section-title">How it works</div><h2 class="fw-bold">Three simple steps</h2></div>
+    <div class="row g-4 stagger">
+      {% for icon, t, d in [('bi-pencil-square','1. Describe the problem','Write a short description in your own words. Add a photo if you can — it helps the AI understand.'),
+                            ('bi-geo-alt','2. Share the location','Use your phone\'s location with one tap, or pick your area from the list.'),
+                            ('bi-bell','3. Follow the progress','Get a complaint ID, see which department is working on it and when it is expected to be fixed.')] %}
+      <div class="col-md-4"><div class="card feature card-hover h-100">
+        <div class="icon ic-teal"><i class="bi {{ icon }}"></i></div>
+        <h5 class="fw-semibold">{{ t }}</h5><p class="text-muted mb-0">{{ d }}</p></div></div>
       {% endfor %}
     </div>
   </div>
@@ -60,20 +68,54 @@
 
 <section class="py-5 bg-white border-top border-bottom">
   <div class="container">
-    <h2 class="fw-bold text-center mb-4">How it works</h2>
-    <div class="row g-4">
-      {% for t, d in [('Submit','Describe the problem, add an optional photo and share your location.'),
-                      ('AI analysis','Text and image models predict the category; fusion decides with a confidence score.'),
-                      ('Priority & routing','Priority, duplicate check and the responsible department are set automatically.'),
-                      ('Resolve & track','Officers update the status; you follow every step on the timeline.')] %}
-      <div class="col-md-6 col-lg-3"><div class="d-flex gap-3"><span class="step-num">{{ loop.index }}</span><div><h6 class="fw-semibold mb-1">{{ t }}</h6><p class="text-muted small mb-0">{{ d }}</p></div></div></div>
+    <div class="text-center mb-5"><div class="section-title">What you can report</div><h2 class="fw-bold">Nine kinds of civic issues</h2></div>
+    <div class="row g-3 stagger">
+      {% for icon, color, t, dept in [('bi-cone-striped','amber','Road / Pothole','Roads & Infrastructure'),
+                                      ('bi-trash3','green','Garbage','Solid Waste Management'),
+                                      ('bi-water','blue','Drainage','Storm-Water Drainage'),
+                                      ('bi-droplet-half','teal','Water leakage / supply','Water Supply'),
+                                      ('bi-lightbulb','amber','Streetlight','Street Lighting'),
+                                      ('bi-tree','green','Fallen tree','Horticulture & Tree Cell'),
+                                      ('bi-lightning-charge','red','Electrical hazard','Power & Electrical Safety'),
+                                      ('bi-stoplights','purple','Traffic signal','Traffic Engineering'),
+                                      ('bi-three-dots','gray','Anything else','General Grievance Cell')] %}
+      <div class="col-6 col-md-4 col-lg-4"><div class="card card-hover p-3 d-flex flex-row align-items-center gap-3 h-100">
+        <div class="stat-card p-0"><div class="icon ic-{{ color }}" style="width:44px;height:44px"><i class="bi {{ icon }}"></i></div></div>
+        <div><div class="fw-semibold">{{ t }}</div><div class="small text-muted">{{ dept }}</div></div></div></div>
       {% endfor %}
     </div>
   </div>
 </section>
 
+<section class="py-5" id="timelines">
+  <div class="container">
+    <div class="text-center mb-5"><div class="section-title">Response times</div><h2 class="fw-bold">How quickly will it be fixed?</h2>
+      <p class="text-muted">Every complaint gets a priority. The more dangerous or urgent, the faster the target.</p></div>
+    <div class="row g-3 stagger">
+      {% for p, color, when, eg in [('Critical','#dc2626','Within 24 hours','Live electrical wires, a tree on power lines, fire risk'),
+                                    ('High','#f97316','3–4 days','Signals not working, deep potholes, sewage entering homes'),
+                                    ('Medium','#eab308','8–10 days','Overflowing garbage, blocked drains, leaking pipes'),
+                                    ('Low','#22c55e','14–15 days','A single streetlight off, minor repairs')] %}
+      <div class="col-sm-6 col-lg-3"><div class="card prio-card card-hover h-100 p-3" style="border-left-color: {{ color }}">
+        <div class="fw-bold" style="color: {{ color }}">{{ p }}</div>
+        <div class="fs-5 fw-bold mb-1">{{ when }}</div>
+        <div class="small text-muted">{{ eg }}</div></div></div>
+      {% endfor %}
+    </div>
+    <p class="text-center small text-muted mt-4 mb-0">Priorities are set from the type of issue, urgency words (e.g. "children", "for a week", "traffic jam") and safety rules. Officers can raise them.</p>
+  </div>
+</section>
+
+<section class="py-5 bg-white border-top">
+  <div class="container text-center">
+    <h3 class="fw-bold mb-2">Ready to report an issue in your area?</h3>
+    <p class="text-muted mb-4">It takes less than a minute.</p>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-teal btn-lg px-4">Create a free account</a>
+  </div>
+</section>
+
 <footer class="py-4 text-center text-muted small">
-  BMS College of Engineering · Dept. of AIML · Mini Project<br>
-  A simulated municipal grievance prototype. It is not connected to BBMP, BESCOM or any government platform.
+  CivicResolve · BMS College of Engineering · Dept. of AIML · Mini Project<br>
+  A simulated municipal grievance prototype — not connected to BBMP, BESCOM or any government platform.
 </footer>
 {% endblock %}

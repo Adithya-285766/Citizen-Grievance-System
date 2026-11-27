@@ -47,7 +47,7 @@ def image_probs(img_model, split):
     labels = img_model.labels
     rows = []
     for folder in sorted(p.name for p in (IMG_DIR / split).iterdir() if p.is_dir()):
-        cat = "Road/Pothole" if folder == "Road_Pothole" else folder.replace("_", " ")
+        cat = folder.replace("_", "/")
         files = sorted((IMG_DIR / split / folder).glob("*.jpg"))
         bgrs = [load_bgr(f) for f in files]
         P = img_model.predict_array_batch(bgrs)
@@ -71,9 +71,10 @@ def pair(img_rows, text_df, rng):
     return out
 
 
-def decide(pT, pI, wI, tau=0.0):
+def decide(pT, pI, wI, tau=0.0, wIu=None):
     return fuse(pT, pI, "OK" if pI is not None else None, True,
-                {"w_text": 1 - wI, "w_image": wI, "tau": tau, "tau_m": TAU_M})
+                {"w_text": 1 - wI, "w_image": wI, "tau": tau, "tau_m": TAU_M,
+                 "w_image_uncertain": wI if wIu is None else wIu})
 
 
 def main():
@@ -95,12 +96,15 @@ def main():
     y_val = [r["category"] for r in val_pairs]
     grid = []
     for wI in np.round(np.arange(0, 1.0, 0.1), 2):
-        pred = [decide(r["pT"], r["pI"], wI).category for r in val_pairs]
+        ds = [decide(r["pT"], r["pI"], wI) for r in val_pairs]
+        pred = [d.category for d in ds]
+        nll = float(np.mean([-np.log(max(d.probs[yy], 1e-6)) for d, yy in zip(ds, y_val)]))
         grid.append({"w_image": float(wI), "val_f1_macro": metrics(y_val, pred, S)["f1_macro"],
-                     "val_accuracy": metrics(y_val, pred, S)["accuracy"]})
-    best = max(grid, key=lambda g: (round(g["val_f1_macro"], 4), -g["w_image"]))
+                     "val_accuracy": metrics(y_val, pred, S)["accuracy"], "val_log_loss": round(nll, 4)})
+    # highest macro-F1; ties broken by lowest log-loss (best calibrated fused probabilities)
+    best = max(grid, key=lambda g: (round(g["val_f1_macro"], 4), -g["val_log_loss"]))
     wI = best["w_image"]
-    print("weight grid:", [(g["w_image"], g["val_f1_macro"]) for g in grid])
+    print("weight grid (w_I, F1, logloss):", [(g["w_image"], g["val_f1_macro"], g["val_log_loss"]) for g in grid])
     print("selected w_I =", wI)
 
     # tau on ALL validation complaints: paired (S categories) + text-only (others)
@@ -121,6 +125,19 @@ def main():
     tau_sel = ok[0]["tau"] if ok else 0.60
     print("tau curve:", [(c["tau"], c["precision_auto"], c["coverage"]) for c in curve])
     print(f"selected tau = {tau_sel}  (unconstrained rule would give {tau_unconstrained}; floor {TAU_FLOOR})")
+
+    # image weight when the TEXT model is uncertain (max pT < tau): tuned on validation
+    n_unc = sum(1 for r in val_pairs if max(r["pT"].values()) < tau_sel)
+    grid_u = []
+    for wIu in np.round(np.arange(0.1, 1.0, 0.1), 2):
+        ds = [decide(r["pT"], r["pI"], wI, tau_sel, wIu) for r in val_pairs]
+        nll = float(np.mean([-np.log(max(d.probs[yy], 1e-6)) for d, yy in zip(ds, y_val)]))
+        grid_u.append({"w_image_uncertain": float(wIu), "val_log_loss": round(nll, 4),
+                       "val_f1_macro": metrics(y_val, [d.category for d in ds], S)["f1_macro"]})
+    best_u = max(grid_u, key=lambda g: (round(g["val_f1_macro"], 4), -g["val_log_loss"]))
+    wIu = best_u["w_image_uncertain"]
+    print(f"uncertain-text validation pairs: {n_unc};  w_I(uncertain) grid:",
+          [(g["w_image_uncertain"], g["val_f1_macro"]) for g in grid_u], "-> selected", wIu)
 
     import matplotlib.pyplot as plt
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.6))
@@ -148,12 +165,21 @@ def main():
     y = [r["category"] for r in test_pairs]
     p_text = [max(r["pT"], key=r["pT"].get) for r in test_pairs]
     p_img = [max(r["pI"], key=r["pI"].get) for r in test_pairs]
-    decisions = [decide(r["pT"], r["pI"], wI, tau_sel) for r in test_pairs]
+    decisions = [decide(r["pT"], r["pI"], wI, tau_sel, wIu) for r in test_pairs]
     p_fused = [d.category for d in decisions]
     res = {"text_only": metrics(y, p_text, S), "image_only": metrics(y, p_img, S), "fused": metrics(y, p_fused, S)}
     for name, pred in (("text_only", p_text), ("image_only", p_img), ("fused", p_fused)):
         labels = S + sorted(set(pred) - set(S))
         plot_confusion(y, pred, labels, f"{name.replace('_', '-')} - paired test complaints", FIGS / f"fusion_cm_{name}.png")
+    # harder, more realistic text: same test images paired with HAND-WRITTEN v2 complaints
+    hw = pd.read_csv(ROOT / "dataset" / "text" / "handwritten_complaints_v2.csv")
+    hw_pairs = pair(image_probs(im, "test"), hw.assign(split="test"), np.random.RandomState(SEED + 2))
+    for r, p in zip(hw_pairs, text_probs(tm.pipeline, [r["text"] for r in hw_pairs])):
+        r["pT"] = p
+    yh = [r["category"] for r in hw_pairs]
+    res_hw = {"text_only": metrics(yh, [max(r["pT"], key=r["pT"].get) for r in hw_pairs], S),
+              "image_only": metrics(yh, [max(r["pI"], key=r["pI"].get) for r in hw_pairs], S),
+              "fused": metrics(yh, [decide(r["pT"], r["pI"], wI, tau_sel, wIu).category for r in hw_pairs], S)}
     modes = pd.Series([d.mode for d in decisions]).value_counts().to_dict()
     review = [d for d in decisions if d.needs_review]
     auto_correct = [yy == d.category for yy, d in zip(y, decisions) if not d.needs_review]
@@ -161,11 +187,13 @@ def main():
               "auto_routed_accuracy": round(float(np.mean(auto_correct)), 4) if auto_correct else None,
               "review_reasons": pd.Series([d.reason for d in review]).value_counts().to_dict(), "fusion_modes": modes}
 
-    cfg = {"w_text": round(1 - wI, 2), "w_image": wI, "tau": tau_sel, "tau_m": TAU_M,
+    cfg = {"w_text": round(1 - wI, 2), "w_image": wI, "tau": tau_sel, "tau_m": TAU_M, "w_image_uncertain": wIu,
            "tuned_on": f"validation pairs (n={len(val_pairs)}) + text-only val (n={len(others)})",
            "note": "Selected by training/evaluate_fusion.py; see reports/fusion_results.json"}
     (MODELS / "fusion_config.json").write_text(json.dumps(cfg, indent=2), encoding="utf-8")
     save_json({"image_classes": S, "selected": cfg, "weight_grid": grid, "tau_curve": curve,
+               "uncertain_weight_grid": grid_u, "n_val_uncertain": n_unc,
+               "test_handwritten_pairs": res_hw, "n_test_handwritten_pairs": len(hw_pairs),
                "target_precision": TARGET_PRECISION, "tau_floor": TAU_FLOOR,
                "tau_unconstrained": tau_unconstrained, "test": res, "test_system": system,
                "n_val_pairs": len(val_pairs), "n_test_pairs": len(test_pairs),
@@ -177,6 +205,9 @@ def main():
     print("\n=== Ablation on paired TEST complaints (n=%d, classes %s) ===" % (len(test_pairs), S))
     print(f"{'model':12s} {'acc':>6s} {'P':>6s} {'R':>6s} {'F1':>6s}")
     for k, m in res.items():
+        print(f"{k:12s} {m['accuracy']:6.3f} {m['precision_macro']:6.3f} {m['recall_macro']:6.3f} {m['f1_macro']:6.3f}")
+    print("\n=== Ablation with HAND-WRITTEN v2 text on the same test images (n=%d) ===" % len(hw_pairs))
+    for k, m in res_hw.items():
         print(f"{k:12s} {m['accuracy']:6.3f} {m['precision_macro']:6.3f} {m['recall_macro']:6.3f} {m['f1_macro']:6.3f}")
     print("system:", system)
     print("fusion_config:", cfg)

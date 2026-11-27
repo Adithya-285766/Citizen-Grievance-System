@@ -83,7 +83,13 @@
   {%- elif c.time_to_due < 0 -%}
     Overdue by {{ c.time_to_due|duration }} - target was {{ c.due_at|dt }} (escalated)
   {%- else -%}
-    Expected to be addressed by <strong>{{ c.due_at|dt }}</strong> · {{ c.time_to_due|duration }} left
+    {%- set w = sla_window(c) -%}
+    {%- if w[0] and w[0] != w[1] -%}
+      Expected to be addressed between <strong>{{ w[0]|dt('%d %b') }}</strong> and <strong>{{ w[1]|dt }}</strong>
+      <span class="text-nowrap">({{ sla_label(c.priority) }} for {{ c.priority }} priority)</span> · {{ c.time_to_due|duration }} left
+    {%- else -%}
+      Expected to be addressed by <strong>{{ c.due_at|dt }}</strong> ({{ sla_label(c.priority) }} for {{ c.priority }} priority) · {{ c.time_to_due|duration }} left
+    {%- endif -%}
   {%- endif -%}
 {%- endmacro %}
 

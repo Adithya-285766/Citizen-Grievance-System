@@ -12,3 +12,4 @@ dataset/images/raw/
 dataset/images/raw/
 reports/*.log
 *.db
+reports/*.keras

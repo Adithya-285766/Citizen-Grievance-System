@@ -4,14 +4,14 @@
 {% block page_title %}Escalation history{% endblock %}
 {% block top_actions %}<form method="post" action="{{ url_for('admin.run_sla') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Run SLA check</button></form>{% endblock %}
 {% block content %}
-<div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i>Simulated SLA (project-defined): Critical 24 h · High 72 h · Medium 7 days · Low 14 days. Level 1 = deadline passed; Level 2 = overdue by a further 50% of the SLA period. {% if scale > 1 %}<strong>Demo time scale ×{{ scale|int }} is active.</strong>{% endif %}</div>
+<div class="alert alert-light border small"><i class="bi bi-info-circle me-1"></i>Simulated SLA (project-defined): Critical 24 hours · High 3–4 days · Medium 8–10 days · Low 14–15 days (deadline = end of the window). Level 1 = deadline passed; Level 2 = overdue by a further 50% of the SLA period. {% if scale > 1 %}<strong>Demo time scale ×{{ scale|int }} is active.</strong>{% endif %}</div>
 <div class="card">
   {% if logs %}
   <div class="table-responsive"><table class="table table-hover align-middle mb-0">
     <thead><tr><th>When</th><th>Complaint</th><th>Level</th><th>Reason</th><th>Priority at time</th><th>Due was</th><th>To</th><th>Current status</th><th>Acknowledged</th></tr></thead>
     <tbody>{% for e in logs %}<tr>
       <td class="small">{{ e.escalated_at|dt }}</td>
-      <td><a class="code" href="{{ url_for('admin.complaint_detail', code=e.complaint.complaint_code) }}">{{ e.complaint.complaint_code }}</a></td>
+      <td><a class="code notranslate" href="{{ url_for('admin.complaint_detail', code=e.complaint.complaint_code) }}">{{ e.complaint.complaint_code }}</a></td>
       <td><span class="badge text-bg-{{ 'danger' if e.level == 2 else 'warning' }}">Level {{ e.level }}</span></td>
       <td class="small">{{ e.reason }}</td><td>{{ priority_badge(e.priority_at_time) }}</td><td class="small">{{ e.due_at|dt }}</td>
       <td class="small">{{ e.escalated_to_role }}</td><td>{{ status_badge(e.complaint.status) }}</td>

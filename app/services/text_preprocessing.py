@@ -5,6 +5,8 @@ always sees identically processed text.
 """
 import re
 import unicodedata
+from difflib import get_close_matches
+from functools import lru_cache
 
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
@@ -32,6 +34,32 @@ SPELLING = {
     r"\btraffic\s+lights?\b": "trafficlight", r"\blive\s+wire\b": "livewire",
 }
 
+# Domain lexicon for fuzzy spelling correction ("pothnole" -> "pothole").
+# Only words of >= 5 letters that are close (similarity >= 0.84) to a lexicon word
+# are changed, so ordinary English words are left alone.
+DOMAIN_LEXICON = sorted(set("""
+pothole potholes crater craters footpath pavement asphalt tarmac damaged broken repair resurfacing divider
+garbage rubbish trash waste dustbin litter plastic dumped dumping collection overflowing stinking smell
+drain drainage sewage sewer gutter manhole chamber clogged choked blocked overflow stagnant flooding nala
+water leakage leaking pipeline burst supply pressure valve tanker drinking contaminated muddy cauvery
+streetlight street light lights lamp lamps bulb flickering darkness fused glowing
+tree trees branch branches fallen uprooted collapsed trunk leaning storm
+electric electrical electricity wire wires cable cables transformer sparking sparks shock current
+voltage pole poles hanging exposed dangling bescom
+traffic signal signals junction blinking pedestrian crossing countdown timer
+stray parking noise mosquito encroachment toilet certificate
+""".split()))
+_LEX_SET = set(DOMAIN_LEXICON)
+
+
+@lru_cache(maxsize=20000)
+def _correct(word):
+    if len(word) < 5 or word in _LEX_SET:
+        return word
+    m = get_close_matches(word, DOMAIN_LEXICON, n=1, cutoff=0.84)
+    return m[0] if m else word
+
+
 _URL = re.compile(r"https?://\S+|www\.\S+")
 _EMAIL = re.compile(r"\S+@\S+\.\S+")
 _PHONE = re.compile(r"\+?\d[\d\s-]{7,}\d")
@@ -54,7 +82,7 @@ def clean_text(text) -> str:
     for pat, rep in SPELLING.items():
         t = re.sub(pat, rep, t)
     t = _NON_ALPHA.sub(" ", t)
-    tokens = [w for w in t.split() if len(w) > 1 and w not in STOP_WORDS]
+    tokens = [_correct(w) for w in t.split() if len(w) > 1 and w not in STOP_WORDS]
     return " ".join(tokens)
 
 

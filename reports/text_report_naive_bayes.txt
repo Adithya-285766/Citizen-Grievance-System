@@ -1,33 +1,33 @@
 == naive_bayes | TEST (template split) ==
                       precision    recall  f1-score   support
 
-        Road/Pothole      0.667     0.526     0.588        38
-             Garbage      0.711     0.842     0.771        38
-            Drainage      0.680     0.447     0.540        38
-Water Leakage/Supply      0.776     1.000     0.874        38
-         Streetlight      0.974     1.000     0.987        38
-         Fallen Tree      0.864     1.000     0.927        38
-   Electrical Hazard      0.500     0.789     0.612        38
-      Traffic Signal      0.760     1.000     0.864        38
-               Other      0.000     0.000     0.000        38
+        Road/Pothole      0.982     0.800     0.882        70
+             Garbage      0.900     0.514     0.655        70
+            Drainage      0.970     0.914     0.941        70
+Water Leakage/Supply      0.959     1.000     0.979        70
+         Streetlight      0.953     0.871     0.910        70
+         Fallen Tree      1.000     0.871     0.931        70
+   Electrical Hazard      0.886     1.000     0.940        70
+      Traffic Signal      0.814     1.000     0.897        70
+               Other      0.558     0.829     0.667        70
 
-            accuracy                          0.734       342
-           macro avg      0.659     0.734     0.685       342
-        weighted avg      0.659     0.734     0.685       342
+            accuracy                          0.867       630
+           macro avg      0.891     0.867     0.867       630
+        weighted avg      0.891     0.867     0.867       630
 
 == naive_bayes | HAND-WRITTEN (out-of-template) ==
                       precision    recall  f1-score   support
 
-        Road/Pothole      1.000     0.750     0.857        12
-             Garbage      0.833     0.833     0.833        12
-            Drainage      0.714     0.833     0.769        12
-Water Leakage/Supply      0.923     1.000     0.960        12
-         Streetlight      0.917     0.917     0.917        12
-         Fallen Tree      0.786     0.917     0.846        12
-   Electrical Hazard      0.800     1.000     0.889        12
-      Traffic Signal      0.917     0.917     0.917        12
-               Other      1.000     0.583     0.737        12
+        Road/Pothole      0.833     0.833     0.833        12
+             Garbage      0.857     1.000     0.923        12
+            Drainage      0.909     0.833     0.870        12
+Water Leakage/Supply      1.000     1.000     1.000        12
+         Streetlight      0.909     0.833     0.870        12
+         Fallen Tree      1.000     1.000     1.000        12
+   Electrical Hazard      1.000     1.000     1.000        12
+      Traffic Signal      1.000     0.917     0.957        12
+               Other      0.769     0.833     0.800        12
 
-            accuracy                          0.861       108
-           macro avg      0.877     0.861     0.858       108
-        weighted avg      0.877     0.861     0.858       108
+            accuracy                          0.917       108
+           macro avg      0.920     0.917     0.917       108
+        weighted avg      0.920     0.917     0.917       108

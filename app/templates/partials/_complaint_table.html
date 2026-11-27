@@ -7,7 +7,7 @@
     {% for c in complaints %}
       {% set a = c.current_assignment %}
       <tr class="{% if c.is_overdue and c.is_open %}row-overdue{% endif %}">
-        <td><a class="code" href="{{ url_for(detail_ep, code=c.complaint_code) }}">{{ c.complaint_code }}</a>
+        <td><a class="code notranslate" href="{{ url_for(detail_ep, code=c.complaint_code) }}">{{ c.complaint_code }}</a>
           {% if c.duplicate_flags|selectattr('flag_status','equalto','PENDING')|list %}<i class="bi bi-files text-warning ms-1" data-bs-toggle="tooltip" title="Possible duplicate"></i>{% endif %}
           {% if c.image_path %}<i class="bi bi-image text-muted ms-1" data-bs-toggle="tooltip" title="Has photo"></i>{% endif %}</td>
         <td class="text-truncate" style="max-width:220px">{{ c.title }}</td>

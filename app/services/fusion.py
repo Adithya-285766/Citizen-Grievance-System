@@ -3,9 +3,11 @@
     pF(c) = wT * pT(c) + wI * pI(c),   wT + wI = 1
 
 pI covers only the image classes S; it is zero-padded to the 9 categories.
-Fusion happens only when the text's top class cT is in S (otherwise the image
-model cannot recognise the category and the complaint is classified from text,
-mode TEXT_ONLY_IMAGE_NA) - a missing probability is never treated as evidence.
+Fusion happens when the text's top class cT is in S.  If cT is NOT in S but
+the text model is confident, the image cannot judge that category, so the text
+decides (mode TEXT_ONLY_IMAGE_NA).  If the text model is UNCERTAIN (max pT < tau),
+a good photo is always used, with its own tuned weight w_image_uncertain
+(v2 change: e.g. "footpath broken" + a clear pothole photo).
 """
 import json
 from dataclasses import asdict, dataclass, field
@@ -25,6 +27,7 @@ R_LOW_CONF = "LOW_CONFIDENCE"
 R_OTHER = "OTHER_CATEGORY"
 R_MODEL_ERROR = "MODEL_ERROR"
 R_MISROUTED = "MISROUTED"
+R_IMAGE_DECIDED = "IMAGE_DECIDED"
 
 REVIEW_REASON_TEXT = {
     R_OUT_OF_AREA: "Location is outside the service area",
@@ -33,9 +36,10 @@ REVIEW_REASON_TEXT = {
     R_OTHER: "Classified as 'Other' - no department mapping",
     R_MODEL_ERROR: "AI processing failed - classified by hand",
     R_MISROUTED: "Returned by an officer as wrongly routed",
+    R_IMAGE_DECIDED: "Description was unclear - category suggested by the photo",
 }
 
-DEFAULT_CONFIG = {"w_text": 0.6, "w_image": 0.4, "tau": 0.60, "tau_m": 0.70}
+DEFAULT_CONFIG = {"w_text": 0.6, "w_image": 0.4, "tau": 0.60, "tau_m": 0.70, "w_image_uncertain": 0.4}
 
 
 def load_config(path):
@@ -44,6 +48,7 @@ def load_config(path):
         cfg.update(json.loads(Path(path).read_text()))
     s = cfg["w_text"] + cfg["w_image"]
     cfg["w_text"], cfg["w_image"] = cfg["w_text"] / s, cfg["w_image"] / s  # enforce wT + wI = 1
+    cfg["w_image_uncertain"] = min(max(float(cfg.get("w_image_uncertain", cfg["w_image"])), 0.0), 1.0)
     return cfg
 
 
@@ -73,6 +78,7 @@ def fuse(p_text, p_image=None, image_quality=None, in_area=True, cfg=None, image
     pT = {c: float(p_text.get(c, 0.0)) for c in CATEGORIES}
     cT = max(pT, key=pT.get)
     image_usable = p_image is not None and image_quality == "OK"
+    text_uncertain = pT[cT] < tau
 
     if image_error:
         pF, mode = pT, TEXT_ONLY_IMAGE_ERROR
@@ -80,9 +86,12 @@ def fuse(p_text, p_image=None, image_quality=None, in_area=True, cfg=None, image
         pF, mode = pT, TEXT_ONLY
     elif not image_usable:
         pF, mode = pT, TEXT_ONLY_LOW_QUALITY
-    elif cT not in p_image:
+    elif cT not in p_image and not text_uncertain:
         pF, mode = pT, TEXT_ONLY_IMAGE_NA
     else:
+        if text_uncertain:
+            wI = cfg.get("w_image_uncertain", wI)
+            wT = 1 - wI
         pI = {c: float(p_image.get(c, 0.0)) for c in CATEGORIES}  # zero-pad to 9 classes
         pF = {c: wT * pT[c] + wI * pI[c] for c in CATEGORIES}
         mode = FUSED
@@ -102,6 +111,9 @@ def fuse(p_text, p_image=None, image_quality=None, in_area=True, cfg=None, image
         reason = R_LOW_CONF
     elif cF == "Other":
         reason = R_OTHER
+    elif mode == FUSED and text_uncertain and cF != cT:
+        # safeguard: the photo overruled an unsure text model -> a human confirms
+        reason = R_IMAGE_DECIDED
     else:
         reason = None
     return FusionResult(category=cF, confidence=round(conf, 4), mode=mode, needs_review=reason is not None,

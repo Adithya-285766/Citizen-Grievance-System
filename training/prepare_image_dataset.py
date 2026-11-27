@@ -18,7 +18,6 @@ Pipeline
 Usage:  python training/prepare_image_dataset.py
 """
 import csv
-import os
 import random
 import re
 import sys
@@ -51,7 +50,15 @@ SOURCES = [
     # images are wide road scenes where no signal is visible (invalid labels).
     ("mehmetkeremturkcan/traffic-lights-of-new-york", ["tlony.zip"],
      "Traffic Signal", "MIT (TLoNY, Unsplash photos)", 600),
+    # v2: Wikimedia Commons photos collected by training/fetch_commons_images.py
+    # (per-file CC0 / PD / CC BY / CC BY-SA; attribution in dataset/images/commons_attribution.csv)
+    ("wikimedia-commons/Streetlight", [], "Streetlight", "Wikimedia Commons, per-file free licence", 600),
+    ("wikimedia-commons/Fallen_Tree", [], "Fallen Tree", "Wikimedia Commons, per-file free licence", 600),
+    ("wikimedia-commons/Drainage", [], "Drainage", "Wikimedia Commons, per-file free licence", 600),
+    ("wikimedia-commons/Water_Leakage", [], "Water Leakage/Supply", "Wikimedia Commons, per-file free licence", 600),
+    ("wikimedia-commons/Electrical_Hazard", [], "Electrical Hazard", "Wikimedia Commons, per-file free licence", 600),
 ]
+COMMONS_PREFIX = "wikimedia-commons/"
 TLONY = "mehmetkeremturkcan/traffic-lights-of-new-york"
 TLONY_CROPS_PER_PHOTO = 4
 
@@ -69,6 +76,8 @@ def download():
         target = RAW / repo.replace("/", "__")
         if repo == TLONY:
             make_tlony_crops(target)
+            continue
+        if repo.startswith(COMMONS_PREFIX):   # fetched separately (fetch_commons_images.py)
             continue
         files = sorted(f for f in api.list_repo_files(repo, repo_type="dataset")
                        if any(fnmatch(f, p) for p in patterns) and Path(f).suffix.lower() in IMG_EXT)
@@ -156,6 +165,38 @@ class UnionFind:
         self.p[self.find(a)] = self.find(b)
 
 
+_EMB = {}
+OUTLIER_FRAC = 0.15   # Commons sources: drop the 15 % least typical photos of each class
+
+
+def embed(paths):
+    """ImageNet MobileNetV2 global-average-pooled features (for outlier filtering)."""
+    import os
+    os.environ.setdefault("TF_CPP_MIN_LOG_LEVEL", "2")
+    import tensorflow as tf
+    if "m" not in _EMB:
+        _EMB["m"] = tf.keras.applications.MobileNetV2(include_top=False, weights="imagenet", pooling="avg",
+                                                      input_shape=(224, 224, 3))
+    x = np.stack([cv2.cvtColor(cv2.resize(cv2.imread(str(f)), (224, 224)), cv2.COLOR_BGR2RGB) for f in paths])
+    x = tf.keras.applications.mobilenet_v2.preprocess_input(x.astype("float32"))
+    e = _EMB["m"].predict(x, batch_size=32, verbose=0)
+    return e / np.linalg.norm(e, axis=1, keepdims=True)
+
+
+def commons_files(src_dir):
+    """Only files with recorded attribution, minus satellite/map/drawing titles."""
+    import csv as _csv
+    import sys as _sys
+    _sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from fetch_commons_images import TITLE_BAD
+    att = src_dir / "_attribution.csv"
+    if not att.exists():
+        return []
+    with open(att, encoding="utf-8") as f:
+        ok = {Path(r["file"]).name for r in _csv.DictReader(f) if not TITLE_BAD.search(r["title"])}
+    return sorted(p for p in src_dir.glob("*.jpg") if p.name in ok)
+
+
 def collect():
     rng = random.Random(SEED)
     items = []  # dicts
@@ -164,7 +205,16 @@ def collect():
         src_dir = RAW / repo.replace("/", "__")
         if repo == TLONY:
             src_dir = src_dir / "crops"
-        files = sorted(p for p in src_dir.rglob("*") if p.suffix.lower() in IMG_EXT)
+        if repo.startswith(COMMONS_PREFIX):
+            files = commons_files(src_dir)
+            if len(files) >= 20:   # embedding outlier filter (off-topic photos from loose search hits)
+                e = embed(files)
+                sim = e @ np.median(e, axis=0)
+                cut = np.quantile(sim, OUTLIER_FRAC)
+                stats[repo]["outliers_removed"] = int((sim < cut).sum())
+                files = [f for f, s_ in zip(files, sim) if s_ >= cut]
+        else:
+            files = sorted(p for p in src_dir.rglob("*") if p.suffix.lower() in IMG_EXT)
         rng.shuffle(files)
         taken = 0
         for f in files:
@@ -268,18 +318,22 @@ def write_sources(rows, stats):
         counts[r["category"]][r["split"]] += 1
     lines = ["# Image dataset sources and licences", "",
              "Images are public dataset images, **not real citizen submissions**.", "",
-             "| Source (Hugging Face) | Category | Licence | Read OK | Corrupt/tiny | Near-duplicates removed |",
-             "|---|---|---|---|---|---|"]
+             "| Source | Category | Licence | Read OK | Corrupt/tiny | Near-duplicates removed | Outliers removed |",
+             "|---|---|---|---|---|---|---|"]
     for repo, _, cat, lic, _ in SOURCES:
         s = stats[repo]
-        lines.append(f"| {repo} | {cat} | {lic} | {s['read_ok']} | {s['corrupt_or_tiny']} | {s['near_duplicate_removed']} |")
+        lines.append(f"| {repo} | {cat} | {lic} | {s['read_ok']} | {s['corrupt_or_tiny']} | "
+                     f"{s['near_duplicate_removed']} | {s['outliers_removed']} |")
     lines += ["", "## Final class counts (after dedup, capping and group split)", "",
               "| Category | train | val | test | total |", "|---|---|---|---|---|"]
     for cat in sorted(counts):
         c = counts[cat]
         lines.append(f"| {cat} | {c['train']} | {c['val']} | {c['test']} | {sum(c.values())} |")
-    lines += ["", "Categories without a licence-clear public image dataset (text-only): "
-              "Drainage, Water Leakage/Supply, Streetlight, Fallen Tree, Electrical Hazard, Other."]
+    lines += ["", "Wikimedia Commons photos: only CC0 / public domain / CC BY / CC BY-SA files; author, licence and "
+              "source page of every photo are listed in dataset/images/commons_attribution.csv. Commons sources "
+              f"are cleaned by a title filter (satellite/map/drawing) and an embedding outlier filter "
+              f"(least typical {int(OUTLIER_FRAC * 100)} % per class).", "",
+              "Text-only category (no image class): Other."]
     (ROOT / "dataset" / "images" / "SOURCES.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
 

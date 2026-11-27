@@ -1,9 +1,14 @@
-                precision    recall  f1-score   support
+                      precision    recall  f1-score   support
 
-       Garbage      0.899     0.989     0.942        90
-  Road/Pothole      0.988     0.911     0.948        90
-Traffic Signal      1.000     0.977     0.988        87
+            Drainage      0.621     0.720     0.667        50
+   Electrical Hazard      0.804     0.732     0.766        56
+         Fallen Tree      0.833     0.750     0.789        60
+             Garbage      0.857     0.792     0.824        53
+        Road/Pothole      0.918     0.867     0.891        90
+         Streetlight      0.774     0.787     0.780        61
+      Traffic Signal      0.951     0.929     0.940        84
+Water Leakage/Supply      0.652     0.804     0.720        56
 
-      accuracy                          0.959       267
-     macro avg      0.962     0.959     0.959       267
-  weighted avg      0.962     0.959     0.959       267
+            accuracy                          0.810       510
+           macro avg      0.801     0.798     0.797       510
+        weighted avg      0.819     0.810     0.812       510

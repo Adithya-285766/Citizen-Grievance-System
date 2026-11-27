@@ -30,7 +30,7 @@
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-header d-flex">Manual review queue<a class="ms-auto small fw-normal" href="{{ url_for('admin.review_queue') }}">Open queue</a></div>
       {% if review %}<ul class="list-group list-group-flush">{% for c in review %}
-        <li class="list-group-item d-flex align-items-center gap-2"><a class="code" href="{{ url_for('admin.review', code=c.complaint_code) }}">{{ c.complaint_code }}</a>
+        <li class="list-group-item d-flex align-items-center gap-2"><a class="code notranslate" href="{{ url_for('admin.review', code=c.complaint_code) }}">{{ c.complaint_code }}</a>
           <span class="small text-truncate">{{ c.fused_category.name if c.fused_category else '-' }} · {{ c.fused_confidence|pct }}</span>
           <span class="ms-auto badge text-bg-warning">{{ c.review_reason }}</span>{{ priority_badge(c.priority) }}</li>{% endfor %}</ul>
       {% else %}<div class="empty-state"><i class="bi bi-check2-all"></i>Nothing waiting for review.</div>{% endif %}
@@ -39,7 +39,7 @@
   <div class="col-lg-6">
     <div class="card h-100"><div class="card-header d-flex text-danger">Overdue complaints<a class="ms-auto small fw-normal" href="{{ url_for('admin.escalations') }}">Escalation history</a></div>
       {% if overdue %}<ul class="list-group list-group-flush">{% for c in overdue %}
-        <li class="list-group-item d-flex align-items-center gap-2"><a class="code" href="{{ url_for('admin.complaint_detail', code=c.complaint_code) }}">{{ c.complaint_code }}</a>
+        <li class="list-group-item d-flex align-items-center gap-2"><a class="code notranslate" href="{{ url_for('admin.complaint_detail', code=c.complaint_code) }}">{{ c.complaint_code }}</a>
           <span class="small text-truncate">{{ c.department.code if c.department else '-' }} · due {{ c.due_at|ago }}</span>
           <span class="ms-auto badge text-bg-danger">Level {{ c.escalation_level }}</span>{{ priority_badge(c.priority) }}</li>{% endfor %}</ul>
       {% else %}<div class="empty-state"><i class="bi bi-emoji-smile"></i>No overdue complaints.</div>{% endif %}
@@ -71,7 +71,10 @@
     datasets: [{ data: Object.values(s.over_time), borderColor: "#1a56db", backgroundColor: "rgba(26,86,219,.12)", fill: true, tension: .3, pointRadius: 2 }] },
     options: { ...base, scales: { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } } });
   if (Object.keys(s.avg_resolution_hours).length) bar("chRes", s.avg_resolution_hours, "#7e3af2", true);
-  else document.getElementById("resEmpty").textContent = "No resolved complaints yet.";
+  else {
+    document.getElementById("chRes").parentElement.style.display = "none";
+    document.getElementById("resEmpty").innerHTML = '<div class="empty-state"><i class="bi bi-hourglass"></i>No complaints have been resolved yet.<br>Average resolution time appears here once officers close complaints.</div>';
+  }
   donut("chMode", s.fusion_modes, PAL);
   bar("chConf", s.confidence_hist, "#0694a2", false);
 })();

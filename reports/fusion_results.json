@@ -1,303 +1,672 @@
 {
   "image_classes": [
+    "Drainage",
+    "Electrical Hazard",
+    "Fallen Tree",
     "Garbage",
     "Road/Pothole",
-    "Traffic Signal"
+    "Streetlight",
+    "Traffic Signal",
+    "Water Leakage/Supply"
   ],
   "selected": {
-    "w_text": 0.9,
-    "w_image": 0.1,
+    "w_text": 0.6,
+    "w_image": 0.4,
     "tau": 0.5,
     "tau_m": 0.7,
-    "tuned_on": "validation pairs (n=266) + text-only val (n=228)",
+    "w_image_uncertain": 0.7,
+    "tuned_on": "validation pairs (n=592) + text-only val (n=70)",
     "note": "Selected by training/evaluate_fusion.py; see reports/fusion_results.json"
   },
   "weight_grid": [
     {
       "w_image": 0.0,
-      "val_f1_macro": 0.7882,
-      "val_accuracy": 0.7293
+      "val_f1_macro": 0.9693,
+      "val_accuracy": 0.9696,
+      "val_log_loss": 0.214
     },
     {
       "w_image": 0.1,
-      "val_f1_macro": 0.7948,
-      "val_accuracy": 0.7331
+      "val_f1_macro": 0.9712,
+      "val_accuracy": 0.9713,
+      "val_log_loss": 0.2131
     },
     {
       "w_image": 0.2,
-      "val_f1_macro": 0.7948,
-      "val_accuracy": 0.7331
+      "val_f1_macro": 0.9764,
+      "val_accuracy": 0.9764,
+      "val_log_loss": 0.2229
     },
     {
       "w_image": 0.3,
-      "val_f1_macro": 0.7948,
-      "val_accuracy": 0.7331
+      "val_f1_macro": 0.9861,
+      "val_accuracy": 0.9865,
+      "val_log_loss": 0.2382
     },
     {
       "w_image": 0.4,
-      "val_f1_macro": 0.7916,
-      "val_accuracy": 0.7293
+      "val_f1_macro": 0.9908,
+      "val_accuracy": 0.9916,
+      "val_log_loss": 0.2582
     },
     {
       "w_image": 0.5,
-      "val_f1_macro": 0.7916,
-      "val_accuracy": 0.7293
+      "val_f1_macro": 0.9679,
+      "val_accuracy": 0.973,
+      "val_log_loss": 0.2832
     },
     {
       "w_image": 0.6,
-      "val_f1_macro": 0.7854,
-      "val_accuracy": 0.7218
+      "val_f1_macro": 0.9167,
+      "val_accuracy": 0.9291,
+      "val_log_loss": 0.3139
     },
     {
       "w_image": 0.7,
-      "val_f1_macro": 0.7854,
-      "val_accuracy": 0.7218
+      "val_f1_macro": 0.8481,
+      "val_accuracy": 0.8699,
+      "val_log_loss": 0.3522
     },
     {
       "w_image": 0.8,
-      "val_f1_macro": 0.7854,
-      "val_accuracy": 0.7218
+      "val_f1_macro": 0.8006,
+      "val_accuracy": 0.8277,
+      "val_log_loss": 0.4019
     },
     {
       "w_image": 0.9,
-      "val_f1_macro": 0.7854,
-      "val_accuracy": 0.7218
+      "val_f1_macro": 0.7748,
+      "val_accuracy": 0.8041,
+      "val_log_loss": 0.4721
     }
   ],
   "tau_curve": [
     {
       "tau": 0.3,
-      "precision_auto": 0.9427,
-      "coverage": 0.7065,
-      "n_auto": 349
+      "precision_auto": 0.97,
+      "coverage": 0.8565,
+      "n_auto": 567
     },
     {
       "tau": 0.35,
-      "precision_auto": 0.955,
-      "coverage": 0.6296,
-      "n_auto": 311
+      "precision_auto": 0.9751,
+      "coverage": 0.8489,
+      "n_auto": 562
     },
     {
       "tau": 0.4,
-      "precision_auto": 0.955,
-      "coverage": 0.585,
-      "n_auto": 289
+      "precision_auto": 0.9819,
+      "coverage": 0.8353,
+      "n_auto": 553
     },
     {
       "tau": 0.45,
-      "precision_auto": 0.9733,
-      "coverage": 0.5304,
-      "n_auto": 262
+      "precision_auto": 0.9944,
+      "coverage": 0.8036,
+      "n_auto": 532
     },
     {
       "tau": 0.5,
-      "precision_auto": 0.9831,
-      "coverage": 0.4777,
-      "n_auto": 236
+      "precision_auto": 0.9962,
+      "coverage": 0.7885,
+      "n_auto": 522
     },
     {
       "tau": 0.55,
-      "precision_auto": 0.9953,
-      "coverage": 0.4352,
-      "n_auto": 215
+      "precision_auto": 0.998,
+      "coverage": 0.7644,
+      "n_auto": 506
     },
     {
       "tau": 0.6,
       "precision_auto": 1.0,
-      "coverage": 0.3684,
-      "n_auto": 182
+      "coverage": 0.7221,
+      "n_auto": 478
     },
     {
       "tau": 0.65,
       "precision_auto": 1.0,
-      "coverage": 0.3138,
-      "n_auto": 155
+      "coverage": 0.6828,
+      "n_auto": 452
     },
     {
       "tau": 0.7,
       "precision_auto": 1.0,
-      "coverage": 0.2611,
-      "n_auto": 129
+      "coverage": 0.6344,
+      "n_auto": 420
     },
     {
       "tau": 0.75,
       "precision_auto": 1.0,
-      "coverage": 0.2146,
-      "n_auto": 106
+      "coverage": 0.5816,
+      "n_auto": 385
     },
     {
       "tau": 0.8,
       "precision_auto": 1.0,
-      "coverage": 0.168,
-      "n_auto": 83
+      "coverage": 0.5076,
+      "n_auto": 336
     },
     {
       "tau": 0.85,
       "precision_auto": 1.0,
-      "coverage": 0.1356,
-      "n_auto": 67
+      "coverage": 0.435,
+      "n_auto": 288
     },
     {
       "tau": 0.9,
       "precision_auto": 1.0,
-      "coverage": 0.0911,
-      "n_auto": 45
+      "coverage": 0.3338,
+      "n_auto": 221
     },
     {
       "tau": 0.95,
       "precision_auto": 1.0,
-      "coverage": 0.0101,
-      "n_auto": 5
+      "coverage": 0.2402,
+      "n_auto": 159
     }
   ],
+  "uncertain_weight_grid": [
+    {
+      "w_image_uncertain": 0.1,
+      "val_log_loss": 0.2772,
+      "val_f1_macro": 0.9758
+    },
+    {
+      "w_image_uncertain": 0.2,
+      "val_log_loss": 0.2693,
+      "val_f1_macro": 0.981
+    },
+    {
+      "w_image_uncertain": 0.3,
+      "val_log_loss": 0.2632,
+      "val_f1_macro": 0.9908
+    },
+    {
+      "w_image_uncertain": 0.4,
+      "val_log_loss": 0.2582,
+      "val_f1_macro": 0.9908
+    },
+    {
+      "w_image_uncertain": 0.5,
+      "val_log_loss": 0.254,
+      "val_f1_macro": 0.9908
+    },
+    {
+      "w_image_uncertain": 0.6,
+      "val_log_loss": 0.2502,
+      "val_f1_macro": 0.9908
+    },
+    {
+      "w_image_uncertain": 0.7,
+      "val_log_loss": 0.2468,
+      "val_f1_macro": 0.9908
+    },
+    {
+      "w_image_uncertain": 0.8,
+      "val_log_loss": 0.2438,
+      "val_f1_macro": 0.9886
+    },
+    {
+      "w_image_uncertain": 0.9,
+      "val_log_loss": 0.2411,
+      "val_f1_macro": 0.9886
+    }
+  ],
+  "n_val_uncertain": 29,
+  "test_handwritten_pairs": {
+    "text_only": {
+      "n": 510,
+      "accuracy": 0.949,
+      "precision_macro": 0.9553,
+      "recall_macro": 0.9594,
+      "f1_macro": 0.9525,
+      "per_class": {
+        "Drainage": {
+          "precision": 1.0,
+          "recall": 0.92,
+          "f1-score": 0.9583333333333334,
+          "support": 50.0
+        },
+        "Electrical Hazard": {
+          "precision": 0.7466666666666667,
+          "recall": 1.0,
+          "f1-score": 0.8549618320610687,
+          "support": 56.0
+        },
+        "Fallen Tree": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 60.0
+        },
+        "Garbage": {
+          "precision": 0.9298245614035088,
+          "recall": 1.0,
+          "f1-score": 0.9636363636363636,
+          "support": 53.0
+        },
+        "Road/Pothole": {
+          "precision": 1.0,
+          "recall": 0.7555555555555555,
+          "f1-score": 0.8607594936708861,
+          "support": 90.0
+        },
+        "Streetlight": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 61.0
+        },
+        "Traffic Signal": {
+          "precision": 0.9655172413793104,
+          "recall": 1.0,
+          "f1-score": 0.9824561403508771,
+          "support": 84.0
+        },
+        "Water Leakage/Supply": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 56.0
+        },
+        "accuracy": 0.9490196078431372,
+        "macro avg": {
+          "precision": 0.9552510586811858,
+          "recall": 0.9594444444444444,
+          "f1-score": 0.9525183953815661,
+          "support": 510.0
+        },
+        "weighted avg": {
+          "precision": 0.9592107516932968,
+          "recall": 0.9490196078431372,
+          "f1-score": 0.9487488759895436,
+          "support": 510.0
+        }
+      }
+    },
+    "image_only": {
+      "n": 510,
+      "accuracy": 0.8098,
+      "precision_macro": 0.8013,
+      "recall_macro": 0.7975,
+      "f1_macro": 0.7972,
+      "per_class": {
+        "Drainage": {
+          "precision": 0.6206896551724138,
+          "recall": 0.72,
+          "f1-score": 0.6666666666666666,
+          "support": 50.0
+        },
+        "Electrical Hazard": {
+          "precision": 0.803921568627451,
+          "recall": 0.7321428571428571,
+          "f1-score": 0.7663551401869159,
+          "support": 56.0
+        },
+        "Fallen Tree": {
+          "precision": 0.8333333333333334,
+          "recall": 0.75,
+          "f1-score": 0.7894736842105263,
+          "support": 60.0
+        },
+        "Garbage": {
+          "precision": 0.8571428571428571,
+          "recall": 0.7924528301886793,
+          "f1-score": 0.8235294117647058,
+          "support": 53.0
+        },
+        "Road/Pothole": {
+          "precision": 0.9176470588235294,
+          "recall": 0.8666666666666667,
+          "f1-score": 0.8914285714285715,
+          "support": 90.0
+        },
+        "Streetlight": {
+          "precision": 0.7741935483870968,
+          "recall": 0.7868852459016393,
+          "f1-score": 0.7804878048780488,
+          "support": 61.0
+        },
+        "Traffic Signal": {
+          "precision": 0.9512195121951219,
+          "recall": 0.9285714285714286,
+          "f1-score": 0.9397590361445783,
+          "support": 84.0
+        },
+        "Water Leakage/Supply": {
+          "precision": 0.6521739130434783,
+          "recall": 0.8035714285714286,
+          "f1-score": 0.72,
+          "support": 56.0
+        },
+        "accuracy": 0.8098039215686275,
+        "macro avg": {
+          "precision": 0.8012901808406602,
+          "recall": 0.7975363071303374,
+          "f1-score": 0.7972125394100016,
+          "support": 510.0
+        },
+        "weighted avg": {
+          "precision": 0.8190605528056568,
+          "recall": 0.8098039215686275,
+          "f1-score": 0.8124760541612522,
+          "support": 510.0
+        }
+      }
+    },
+    "fused": {
+      "n": 510,
+      "accuracy": 0.9804,
+      "precision_macro": 0.9796,
+      "recall_macro": 0.9819,
+      "f1_macro": 0.9804,
+      "per_class": {
+        "Drainage": {
+          "precision": 0.9591836734693877,
+          "recall": 0.94,
+          "f1-score": 0.9494949494949495,
+          "support": 50.0
+        },
+        "Electrical Hazard": {
+          "precision": 1.0,
+          "recall": 0.9821428571428571,
+          "f1-score": 0.990990990990991,
+          "support": 56.0
+        },
+        "Fallen Tree": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 60.0
+        },
+        "Garbage": {
+          "precision": 0.9464285714285714,
+          "recall": 1.0,
+          "f1-score": 0.9724770642201835,
+          "support": 53.0
+        },
+        "Road/Pothole": {
+          "precision": 1.0,
+          "recall": 0.9333333333333333,
+          "f1-score": 0.9655172413793104,
+          "support": 90.0
+        },
+        "Streetlight": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 61.0
+        },
+        "Traffic Signal": {
+          "precision": 0.9655172413793104,
+          "recall": 1.0,
+          "f1-score": 0.9824561403508771,
+          "support": 84.0
+        },
+        "Water Leakage/Supply": {
+          "precision": 0.9655172413793104,
+          "recall": 1.0,
+          "f1-score": 0.9824561403508771,
+          "support": 56.0
+        },
+        "accuracy": 0.9803921568627451,
+        "macro avg": {
+          "precision": 0.9795808409570725,
+          "recall": 0.9819345238095238,
+          "f1-score": 0.9804240658483986,
+          "support": 510.0
+        },
+        "weighted avg": {
+          "precision": 0.9809653171613474,
+          "recall": 0.9803921568627451,
+          "f1-score": 0.9802979191121048,
+          "support": 510.0
+        }
+      }
+    }
+  },
+  "n_test_handwritten_pairs": 510,
   "target_precision": 0.9,
   "tau_floor": 0.5,
   "tau_unconstrained": 0.3,
   "test": {
     "text_only": {
-      "n": 267,
-      "accuracy": 0.9213,
-      "precision_macro": 0.9719,
-      "recall_macro": 0.9222,
-      "f1_macro": 0.944,
+      "n": 510,
+      "accuracy": 0.9529,
+      "precision_macro": 0.9814,
+      "recall_macro": 0.9522,
+      "f1_macro": 0.9654,
       "per_class": {
-        "Garbage": {
+        "Drainage": {
           "precision": 1.0,
-          "recall": 0.8888888888888888,
-          "f1-score": 0.9411764705882353,
-          "support": 90.0
+          "recall": 0.9,
+          "f1-score": 0.9473684210526315,
+          "support": 50.0
         },
-        "Road/Pothole": {
-          "precision": 1.0,
-          "recall": 0.8777777777777778,
-          "f1-score": 0.9349112426035503,
-          "support": 90.0
-        },
-        "Traffic Signal": {
-          "precision": 0.9157894736842105,
+        "Electrical Hazard": {
+          "precision": 0.9333333333333333,
           "recall": 1.0,
-          "f1-score": 0.9560439560439561,
-          "support": 87.0
+          "f1-score": 0.9655172413793104,
+          "support": 56.0
         },
-        "micro avg": {
-          "precision": 0.968503937007874,
-          "recall": 0.9213483146067416,
-          "f1-score": 0.944337811900192,
-          "support": 267.0
+        "Fallen Tree": {
+          "precision": 1.0,
+          "recall": 0.9333333333333333,
+          "f1-score": 0.9655172413793104,
+          "support": 60.0
         },
-        "macro avg": {
-          "precision": 0.9719298245614034,
-          "recall": 0.9222222222222222,
-          "f1-score": 0.9440438897452473,
-          "support": 267.0
-        },
-        "weighted avg": {
-          "precision": 0.9725606150206977,
-          "recall": 0.9213483146067416,
-          "f1-score": 0.9439090575396437,
-          "support": 267.0
-        }
-      }
-    },
-    "image_only": {
-      "n": 267,
-      "accuracy": 0.9588,
-      "precision_macro": 0.9623,
-      "recall_macro": 0.959,
-      "f1_macro": 0.9594,
-      "per_class": {
         "Garbage": {
-          "precision": 0.898989898989899,
-          "recall": 0.9888888888888889,
-          "f1-score": 0.9417989417989417,
-          "support": 90.0
+          "precision": 1.0,
+          "recall": 0.9056603773584906,
+          "f1-score": 0.9504950495049505,
+          "support": 53.0
         },
         "Road/Pothole": {
-          "precision": 0.9879518072289156,
+          "precision": 1.0,
           "recall": 0.9111111111111111,
-          "f1-score": 0.9479768786127167,
+          "f1-score": 0.9534883720930233,
           "support": 90.0
         },
-        "Traffic Signal": {
+        "Streetlight": {
           "precision": 1.0,
-          "recall": 0.9770114942528736,
-          "f1-score": 0.9883720930232558,
-          "support": 87.0
-        },
-        "accuracy": 0.9588014981273408,
-        "macro avg": {
-          "precision": 0.9623139020729382,
-          "recall": 0.9590038314176246,
-          "f1-score": 0.959382637811638,
-          "support": 267.0
-        },
-        "weighted avg": {
-          "precision": 0.9618904627703869,
-          "recall": 0.9588014981273408,
-          "f1-score": 0.9590569135957773,
-          "support": 267.0
-        }
-      }
-    },
-    "fused": {
-      "n": 267,
-      "accuracy": 0.9513,
-      "precision_macro": 1.0,
-      "recall_macro": 0.9519,
-      "f1_macro": 0.9747,
-      "per_class": {
-        "Garbage": {
-          "precision": 1.0,
-          "recall": 0.8888888888888888,
-          "f1-score": 0.9411764705882353,
-          "support": 90.0
-        },
-        "Road/Pothole": {
-          "precision": 1.0,
-          "recall": 0.9666666666666667,
-          "f1-score": 0.9830508474576272,
-          "support": 90.0
+          "recall": 0.9672131147540983,
+          "f1-score": 0.9833333333333333,
+          "support": 61.0
         },
         "Traffic Signal": {
           "precision": 1.0,
           "recall": 1.0,
           "f1-score": 1.0,
-          "support": 87.0
+          "support": 84.0
+        },
+        "Water Leakage/Supply": {
+          "precision": 0.9180327868852459,
+          "recall": 1.0,
+          "f1-score": 0.9572649572649573,
+          "support": 56.0
         },
         "micro avg": {
-          "precision": 1.0,
-          "recall": 0.951310861423221,
-          "f1-score": 0.9750479846449136,
-          "support": 267.0
+          "precision": 0.9818181818181818,
+          "recall": 0.9529411764705882,
+          "f1-score": 0.9671641791044776,
+          "support": 510.0
         },
         "macro avg": {
-          "precision": 1.0,
-          "recall": 0.9518518518518518,
-          "f1-score": 0.9747424393486209,
-          "support": 267.0
+          "precision": 0.9814207650273225,
+          "recall": 0.9521647420696291,
+          "f1-score": 0.9653730770009397,
+          "support": 510.0
         },
         "weighted avg": {
+          "precision": 0.98367941712204,
+          "recall": 0.9529411764705882,
+          "f1-score": 0.9669583982449744,
+          "support": 510.0
+        }
+      }
+    },
+    "image_only": {
+      "n": 510,
+      "accuracy": 0.8098,
+      "precision_macro": 0.8013,
+      "recall_macro": 0.7975,
+      "f1_macro": 0.7972,
+      "per_class": {
+        "Drainage": {
+          "precision": 0.6206896551724138,
+          "recall": 0.72,
+          "f1-score": 0.6666666666666666,
+          "support": 50.0
+        },
+        "Electrical Hazard": {
+          "precision": 0.803921568627451,
+          "recall": 0.7321428571428571,
+          "f1-score": 0.7663551401869159,
+          "support": 56.0
+        },
+        "Fallen Tree": {
+          "precision": 0.8333333333333334,
+          "recall": 0.75,
+          "f1-score": 0.7894736842105263,
+          "support": 60.0
+        },
+        "Garbage": {
+          "precision": 0.8571428571428571,
+          "recall": 0.7924528301886793,
+          "f1-score": 0.8235294117647058,
+          "support": 53.0
+        },
+        "Road/Pothole": {
+          "precision": 0.9176470588235294,
+          "recall": 0.8666666666666667,
+          "f1-score": 0.8914285714285715,
+          "support": 90.0
+        },
+        "Streetlight": {
+          "precision": 0.7741935483870968,
+          "recall": 0.7868852459016393,
+          "f1-score": 0.7804878048780488,
+          "support": 61.0
+        },
+        "Traffic Signal": {
+          "precision": 0.9512195121951219,
+          "recall": 0.9285714285714286,
+          "f1-score": 0.9397590361445783,
+          "support": 84.0
+        },
+        "Water Leakage/Supply": {
+          "precision": 0.6521739130434783,
+          "recall": 0.8035714285714286,
+          "f1-score": 0.72,
+          "support": 56.0
+        },
+        "accuracy": 0.8098039215686275,
+        "macro avg": {
+          "precision": 0.8012901808406602,
+          "recall": 0.7975363071303374,
+          "f1-score": 0.7972125394100016,
+          "support": 510.0
+        },
+        "weighted avg": {
+          "precision": 0.8190605528056568,
+          "recall": 0.8098039215686275,
+          "f1-score": 0.8124760541612522,
+          "support": 510.0
+        }
+      }
+    },
+    "fused": {
+      "n": 510,
+      "accuracy": 0.9725,
+      "precision_macro": 0.9855,
+      "recall_macro": 0.9709,
+      "f1_macro": 0.9777,
+      "per_class": {
+        "Drainage": {
+          "precision": 0.9787234042553191,
+          "recall": 0.92,
+          "f1-score": 0.9484536082474226,
+          "support": 50.0
+        },
+        "Electrical Hazard": {
           "precision": 1.0,
-          "recall": 0.951310861423221,
-          "f1-score": 0.9744586465323131,
-          "support": 267.0
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 56.0
+        },
+        "Fallen Tree": {
+          "precision": 0.9836065573770492,
+          "recall": 1.0,
+          "f1-score": 0.9917355371900827,
+          "support": 60.0
+        },
+        "Garbage": {
+          "precision": 1.0,
+          "recall": 0.9245283018867925,
+          "f1-score": 0.9607843137254902,
+          "support": 53.0
+        },
+        "Road/Pothole": {
+          "precision": 0.9885057471264368,
+          "recall": 0.9555555555555556,
+          "f1-score": 0.9717514124293786,
+          "support": 90.0
+        },
+        "Streetlight": {
+          "precision": 1.0,
+          "recall": 0.9672131147540983,
+          "f1-score": 0.9833333333333333,
+          "support": 61.0
+        },
+        "Traffic Signal": {
+          "precision": 1.0,
+          "recall": 1.0,
+          "f1-score": 1.0,
+          "support": 84.0
+        },
+        "Water Leakage/Supply": {
+          "precision": 0.9333333333333333,
+          "recall": 1.0,
+          "f1-score": 0.9655172413793104,
+          "support": 56.0
+        },
+        "micro avg": {
+          "precision": 0.9860834990059643,
+          "recall": 0.9725490196078431,
+          "f1-score": 0.9792694965449161,
+          "support": 510.0
+        },
+        "macro avg": {
+          "precision": 0.9855211302615172,
+          "recall": 0.9709121215245557,
+          "f1-score": 0.9776969307881271,
+          "support": 510.0
+        },
+        "weighted avg": {
+          "precision": 0.9866367599283037,
+          "recall": 0.9725490196078431,
+          "f1-score": 0.9791339357655802,
+          "support": 510.0
         }
       }
     }
   },
   "test_system": {
-    "review_rate": 0.2509,
-    "auto_routed_accuracy": 0.97,
+    "review_rate": 0.1255,
+    "auto_routed_accuracy": 0.9978,
     "review_reasons": {
-      "LOW_CONFIDENCE": 64,
-      "MODALITY_CONFLICT": 3
+      "MODALITY_CONFLICT": 32,
+      "LOW_CONFIDENCE": 18,
+      "IMAGE_DECIDED": 7,
+      "OTHER_CATEGORY": 7
     },
     "fusion_modes": {
-      "FUSED": 254,
-      "TEXT_ONLY_IMAGE_NA": 13
+      "FUSED": 503,
+      "TEXT_ONLY_IMAGE_NA": 7
     }
   },
-  "n_val_pairs": 266,
-  "n_test_pairs": 267,
+  "n_val_pairs": 592,
+  "n_test_pairs": 510,
   "protocol": "Each image of the image val/test split is paired with a same-category text complaint from the phrase-disjoint text val/test split. Weights and tau tuned on validation with a train-only text model; test evaluated once with the deployed models. Metrics are macro-averaged over the image classes S; text predictions outside S count as errors."
 }

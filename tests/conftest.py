@@ -93,7 +93,7 @@ def pick_test_image(ai, category_folder, predicted=None, wrong=False):
     gate and whose REAL image-model prediction equals `predicted` (or differs
     from the folder label when wrong=True)."""
     d = ROOT / "dataset" / "images" / "processed" / "test" / category_folder
-    label = "Road/Pothole" if category_folder == "Road_Pothole" else category_folder
+    label = category_folder.replace("_", "/")
     for f in sorted(d.glob("*.jpg")) if d.exists() else []:
         r = ai.predict_image(str(f))
         if r["quality"] != "OK":

@@ -1,8 +1,9 @@
 {
-  "w_text": 0.9,
-  "w_image": 0.1,
+  "w_text": 0.6,
+  "w_image": 0.4,
   "tau": 0.5,
   "tau_m": 0.7,
-  "tuned_on": "validation pairs (n=266) + text-only val (n=228)",
+  "w_image_uncertain": 0.7,
+  "tuned_on": "validation pairs (n=592) + text-only val (n=70)",
   "note": "Selected by training/evaluate_fusion.py; see reports/fusion_results.json"
 }

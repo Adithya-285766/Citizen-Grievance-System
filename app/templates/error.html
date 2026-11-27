@@ -1,13 +1,13 @@
 {% extends "base.html" %}
 {% block title %}Error {{ code }}{% endblock %}
-{% block page_title %}Error {{ code }}{% endblock %}
+{% block page_title %}Something went wrong{% endblock %}
 {% macro body() %}
-  <div class="empty-state">
-    <i class="bi bi-exclamation-triangle"></i>
-    <h4 class="text-dark">{{ code }}</h4>
-    <p>{{ message }}</p>
-    <a href="{{ url_for('main.index') }}" class="btn btn-teal">Go to home</a>
+  <div class="empty-state py-5">
+    <i class="bi bi-{{ {403:'shield-lock', 404:'compass', 413:'file-earmark-x'}.get(code, 'exclamation-triangle') }}"></i>
+    <div class="display-6 fw-bold text-dark mb-1">{{ code }}</div>
+    <p class="mb-4">{{ message }}</p>
+    <a href="{{ url_for('main.index') }}" class="btn btn-teal"><i class="bi bi-house me-1"></i>Go to home</a>
   </div>
 {% endmacro %}
-{% block content %}<div class="card">{{ body() }}</div>{% endblock %}
-{% block public %}<div class="auth-wrap"><div class="card auth-card">{{ body() }}</div></div>{% endblock %}
+{% block content %}<div class="card mx-auto" style="max-width:560px">{{ body() }}</div>{% endblock %}
+{% block public %}<div class="d-grid min-vh-100" style="place-items:center"><div class="card auth-card">{{ body() }}</div></div>{% endblock %}

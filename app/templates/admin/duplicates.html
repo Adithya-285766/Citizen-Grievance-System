@@ -11,8 +11,8 @@
   <div class="table-responsive"><table class="table table-hover align-middle mb-0">
     <thead><tr><th>New complaint</th><th>Matches earlier</th><th>Category</th><th>Text similarity</th><th>Distance</th><th>Time apart</th><th>Score</th><th>Status</th><th>Reviewed by</th><th></th></tr></thead>
     <tbody>{% for f in flags %}<tr>
-      <td><a class="code" href="{{ url_for('admin.complaint_detail', code=f.complaint.complaint_code) }}">{{ f.complaint.complaint_code }}</a><div class="small text-muted text-truncate" style="max-width:200px">{{ f.complaint.title }}</div></td>
-      <td><a class="code" href="{{ url_for('admin.complaint_detail', code=f.matched.complaint_code) }}">{{ f.matched.complaint_code }}</a><div class="small text-muted text-truncate" style="max-width:200px">{{ f.matched.title }}</div></td>
+      <td><a class="code notranslate" href="{{ url_for('admin.complaint_detail', code=f.complaint.complaint_code) }}">{{ f.complaint.complaint_code }}</a><div class="small text-muted text-truncate" style="max-width:200px">{{ f.complaint.title }}</div></td>
+      <td><a class="code notranslate" href="{{ url_for('admin.complaint_detail', code=f.matched.complaint_code) }}">{{ f.matched.complaint_code }}</a><div class="small text-muted text-truncate" style="max-width:200px">{{ f.matched.title }}</div></td>
       <td class="small">{{ f.complaint.effective_category.name if f.complaint.effective_category else '-' }}</td>
       <td>{{ f.text_similarity|pct }}</td><td>{{ f.distance_m|round(0)|int }} m</td><td>{{ f.hours_apart|round(1) }} h</td><td>{{ f.dup_score|round(2) }}</td>
       <td><span class="badge text-bg-{{ {'PENDING':'warning','CONFIRMED':'danger','DISMISSED':'secondary'}[f.flag_status] }}">{{ f.flag_status }}</span></td>

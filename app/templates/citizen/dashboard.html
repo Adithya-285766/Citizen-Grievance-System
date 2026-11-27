@@ -1,55 +1,68 @@
 {% extends "base.html" %}
 {% from "partials/_macros.html" import stat, status_badge, priority_badge, progress_mini with context %}
 {% block title %}Dashboard{% endblock %}
-{% block page_title %}Hello, {{ current_user.full_name.split(' ')[0] }}{% endblock %}
-{% block top_actions %}<a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-teal"><i class="bi bi-plus-lg me-1"></i>Submit complaint</a>{% endblock %}
+{% block crumb %}Citizen portal{% endblock %}
+{% block page_title %}Hello, {{ current_user.full_name.split(' ')[0] }} 👋{% endblock %}
 {% block content %}
-<div class="row g-3 mb-4">
-  <div class="col-6 col-xl-3">{{ stat('bi-journal-text', 'blue', t.total, 'Total submitted', url_for('citizen.my_complaints')) }}</div>
-  <div class="col-6 col-xl-3">{{ stat('bi-hourglass-split', 'amber', t.open, 'Pending', url_for('citizen.my_complaints')) }}</div>
-  <div class="col-6 col-xl-3">{{ stat('bi-shield-check', 'purple', t.in_review, 'Under verification', url_for('citizen.my_complaints', status='Under Verification')) }}</div>
+<div class="result-hero mb-4">
+  <div class="row align-items-center g-3">
+    <div class="col-md">
+      <h4 class="text-white fw-bold mb-1">Spotted a problem in your area?</h4>
+      <p class="text-white-50 mb-0">Describe it in a few words and add a photo — our AI sends it to the right department and you can follow every step.</p>
+    </div>
+    <div class="col-md-auto"><a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-light btn-lg fw-semibold"><i class="bi bi-plus-lg me-1 text-teal"></i>Report an issue</a></div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4 stagger">
+  <div class="col-6 col-xl-3">{{ stat('bi-journal-text', 'blue', t.total, 'Complaints submitted', url_for('citizen.my_complaints')) }}</div>
+  <div class="col-6 col-xl-3">{{ stat('bi-hourglass-split', 'amber', t.open, 'Being worked on', url_for('citizen.my_complaints')) }}</div>
+  <div class="col-6 col-xl-3">{{ stat('bi-shield-check', 'purple', t.in_review, 'Being verified', url_for('citizen.my_complaints', status='Under Verification')) }}</div>
   <div class="col-6 col-xl-3">{{ stat('bi-check2-circle', 'green', t.resolved, 'Resolved', url_for('citizen.my_complaints', status='Resolved')) }}</div>
 </div>
 
 <div class="row g-3">
   <div class="col-lg-8">
     <div class="card h-100">
-      <div class="card-header d-flex align-items-center">Recent complaints<a href="{{ url_for('citizen.my_complaints') }}" class="ms-auto small fw-normal">View all</a></div>
+      <div class="card-header d-flex align-items-center">Your recent complaints<a href="{{ url_for('citizen.my_complaints') }}" class="ms-auto small fw-normal">View all <i class="bi bi-arrow-right"></i></a></div>
       {% if recent %}
-      <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
-          <thead><tr><th>ID</th><th>Title</th><th>Category</th><th>Priority</th><th>Status</th><th>Progress / expected by</th></tr></thead>
-          <tbody>
-          {% for c in recent %}
-            <tr>
-              <td><a class="code" href="{{ url_for('citizen.track', code=c.complaint_code) }}">{{ c.complaint_code }}</a></td>
-              <td class="text-truncate" style="max-width:220px">{{ c.title }}</td>
-              <td>{{ c.effective_category.name if c.effective_category else '-' }}</td>
-              <td>{{ priority_badge(c.priority) }}</td>
-              <td>{{ status_badge(c.status) }}</td>
-              <td>{{ progress_mini(c) }}</td>
-            </tr>
-          {% endfor %}
-          </tbody>
-        </table>
+      <div class="list-group list-group-flush">
+        {% for c in recent %}
+        <a href="{{ url_for('citizen.track', code=c.complaint_code) }}" class="list-group-item list-group-item-action py-3 px-3">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="code notranslate text-primary">{{ c.complaint_code }}</span>
+            {{ status_badge(c.status) }} {{ priority_badge(c.priority) }}
+            <span class="ms-auto small text-muted">{{ c.created_at|ago }}</span>
+          </div>
+          <div class="fw-semibold text-truncate">{{ c.title }}</div>
+          <div class="d-flex align-items-center gap-3 mt-1">
+            <span class="small text-muted text-truncate">{{ c.effective_category.name if c.effective_category else '-' }}{% if c.department %} · {{ c.department.name }}{% endif %}</span>
+            <span class="ms-auto">{{ progress_mini(c) }}</span>
+          </div>
+        </a>
+        {% endfor %}
       </div>
       {% else %}
-        <div class="empty-state"><i class="bi bi-inbox"></i>No complaints yet.<br><a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-teal btn-sm mt-3">Report your first issue</a></div>
+        <div class="empty-state"><i class="bi bi-inbox"></i>You have not reported anything yet.<br><a href="{{ url_for('citizen.new_complaint') }}" class="btn btn-teal btn-sm mt-3">Report your first issue</a></div>
       {% endif %}
     </div>
   </div>
   <div class="col-lg-4">
-    <div class="card h-100">
-      <div class="card-header">What happens after you submit?</div>
-      <div class="card-body small">
-        <ol class="ps-3 mb-0">
-          <li class="mb-2">The <strong>text model</strong> reads your description; the <strong>image model</strong> looks at your photo.</li>
-          <li class="mb-2">The two predictions are combined (<em>late fusion</em>) into a category and confidence score.</li>
-          <li class="mb-2">A <strong>priority</strong> is set and a <strong>duplicate check</strong> is run.</li>
-          <li class="mb-2">Confident complaints are routed to a department straight away; uncertain ones are verified by an administrator first.</li>
-          <li>You can follow every status change on the tracking page.</li>
-        </ol>
+    <div class="card mb-3">
+      <div class="card-header"><i class="bi bi-signpost-split me-2 text-teal"></i>What happens after you submit</div>
+      <div class="card-body">
+        {% for n, t, d in [('1','AI reads it','Your words and photo decide the category.'),('2','Priority is set','Danger and urgency move it up the queue.'),('3','Sent to a department','An officer is assigned immediately.'),('4','You follow progress','Status and expected date on the tracking page.')] %}
+        <div class="d-flex gap-3 mb-3"><span class="step-num" style="width:32px;height:32px;border-radius:10px;font-size:.85rem">{{ n }}</span><div><div class="fw-semibold">{{ t }}</div><div class="small text-muted">{{ d }}</div></div></div>
+        {% endfor %}
       </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><i class="bi bi-clock-history me-2 text-teal"></i>Target response times</div>
+      <ul class="list-group list-group-flush small">
+        {% for p in ['Critical','High','Medium','Low'] %}
+        <li class="list-group-item d-flex justify-content-between align-items-center">{{ priority_badge(p) }}<span class="fw-semibold">{{ sla_label(p) }}</span></li>
+        {% endfor %}
+      </ul>
     </div>
   </div>
 </div>

@@ -16,7 +16,7 @@ def main():
     y, pred, low = [], [], 0
     t0 = time.perf_counter()
     for folder in sorted(p.name for p in test.iterdir() if p.is_dir()):
-        cat = "Road/Pothole" if folder == "Road_Pothole" else folder.replace("_", " ")
+        cat = folder.replace("_", "/")
         for f in sorted((test / folder).glob("*.jpg")):
             r = im.predict(str(f))           # single-image path, exactly as in the app
             if r["quality"] != "OK":

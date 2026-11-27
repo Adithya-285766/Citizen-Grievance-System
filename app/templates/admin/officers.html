@@ -9,7 +9,7 @@
       <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Open load</th><th>Status</th><th>Move to</th><th></th></tr></thead>
       <tbody>{% for o, n in rows %}<tr>
         <td class="fw-semibold">{{ o.full_name }}</td><td class="small">{{ o.email }}</td>
-        <td><span class="code">{{ o.department.code if o.department else '-' }}</span></td>
+        <td><span class="code notranslate">{{ o.department.code if o.department else '-' }}</span></td>
         <td><span class="badge text-bg-light">{{ n }}</span></td>
         <td>{% if o.is_active_flag %}<span class="badge text-bg-success">Active</span>{% else %}<span class="badge text-bg-secondary">Inactive</span>{% endif %}</td>
         <td><form method="post" class="d-flex gap-1"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="op" value="move"><input type="hidden" name="user_id" value="{{ o.user_id }}">

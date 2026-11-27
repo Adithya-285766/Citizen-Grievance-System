@@ -10,7 +10,7 @@
     <thead><tr><th>ID</th><th>Title</th><th>AI prediction</th><th>Confidence</th><th>Mode</th><th>Reason</th><th>Priority</th><th>Waiting</th><th></th></tr></thead>
     <tbody>{% for c in items %}
       <tr>
-        <td class="code">{{ c.complaint_code }}</td>
+        <td class="code notranslate">{{ c.complaint_code }}</td>
         <td class="text-truncate" style="max-width:220px">{{ c.title }}</td>
         <td>{{ c.fused_category.name if c.fused_category else '-' }}</td>
         <td>{{ c.fused_confidence|pct }}</td>

@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "partials/_macros.html" import status_badge, priority_badge, timeline, location, conf_ring, progress_full with context %}
 {% block title %}{{ c.complaint_code }}{% endblock %}
+{% block crumb %}Citizen portal · My complaints{% endblock %}
 {% block page_title %}Track complaint{% endblock %}
 {% block top_actions %}<a href="{{ url_for('citizen.my_complaints') }}" class="btn btn-light"><i class="bi bi-arrow-left me-1"></i>My complaints</a>{% endblock %}
 {% block content %}
@@ -9,20 +10,20 @@
   <div class="row g-3 align-items-center">
     <div class="col-md-auto">{{ conf_ring(c.fused_confidence) }}</div>
     <div class="col-md">
-      <div class="small text-white-50 text-uppercase">Complaint submitted · your reference ID</div>
-      <div class="code mb-1">{{ c.complaint_code }}</div>
+      <div class="small text-white-50 text-uppercase fw-semibold"><i class="bi bi-check-circle-fill text-info me-1"></i>Complaint submitted · keep this reference ID</div>
+      <div class="code notranslate mb-2">{{ c.complaint_code }}</div>
       <div class="d-flex flex-wrap gap-2 align-items-center">
-        <span class="badge text-bg-light">Predicted: {{ c.fused_category.name if c.fused_category else '-' }}</span>
-        <span class="badge text-bg-light">Confidence {{ c.fused_confidence|pct }}</span>
+        <span class="badge text-bg-light">AI category: {{ c.fused_category.name if c.fused_category else '-' }}</span>
+        <span class="badge text-bg-light" data-bs-toggle="tooltip" title="How sure the AI is about the category. Unsure cases are checked by a person.">AI is {{ c.fused_confidence|pct }} sure <i class="bi bi-question-circle"></i></span>
         {{ priority_badge(c.priority) }}
         {% if c.department %}<span class="badge text-bg-info"><i class="bi bi-building me-1"></i>{{ c.department.name }}</span>{% endif %}
       </div>
     </div>
     <div class="col-md-4 small">
       {% if c.status == 'Under Verification' %}
-        <div class="bg-warning-subtle text-dark rounded-3 p-2"><i class="bi bi-shield-exclamation me-1"></i><strong>Manual review:</strong> {{ reason_text(c.review_reason) }}. An administrator will verify the category before routing.</div>
+        <div class="bg-warning-subtle text-dark rounded-3 p-3"><i class="bi bi-person-check me-1"></i><strong>A person will check it first.</strong> {{ reason_text(c.review_reason) }}. An administrator confirms the category and then sends it to the department.</div>
       {% else %}
-        <div class="bg-success-subtle text-dark rounded-3 p-2"><i class="bi bi-check-circle me-1"></i>Automatically routed to the responsible department.</div>
+        <div class="bg-success-subtle text-dark rounded-3 p-3"><i class="bi bi-send-check me-1"></i><strong>Sent to the department.</strong> An officer has been assigned — follow the progress below.</div>
       {% endif %}
     </div>
   </div>
@@ -37,7 +38,7 @@
 <div class="row g-3">
   <div class="col-lg-7">
     <div class="card mb-3">
-      <div class="card-header d-flex align-items-center gap-2"><span class="code">{{ c.complaint_code }}</span>{{ status_badge(c.status) }}
+      <div class="card-header d-flex align-items-center gap-2"><span class="code notranslate">{{ c.complaint_code }}</span>{{ status_badge(c.status) }}
         {% if c.is_overdue and c.is_open %}<span class="badge text-bg-danger">Overdue</span>{% endif %}</div>
       <div class="card-body">
         <h5 class="fw-semibold">{{ c.title }}</h5>
@@ -58,7 +59,7 @@
     </div>
     {% if c.image_path %}
     <div class="card"><div class="card-header">Photo</div><div class="card-body">
-      <img src="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" class="photo-thumb" alt="Complaint photo">
+      {% if photo_ok(c) %}<img src="{{ url_for('main.complaint_photo', code=c.complaint_code) }}" class="photo-thumb" alt="Complaint photo">{% else %}<div class="small text-muted border rounded-3 p-3"><i class="bi bi-image me-1"></i>The photo file for this complaint is no longer available on the server.</div>{% endif %}
       {% if c.image_quality and c.image_quality != 'OK' %}<div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i>The photo was kept as evidence but not used by the image model ({{ c.image_quality|lower }} quality).</div>{% endif %}
     </div></div>
     {% endif %}

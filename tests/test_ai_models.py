@@ -37,7 +37,10 @@ def _need_image(ai):
 
 
 @pytest.mark.parametrize("folder,label", [("Road_Pothole", "Road/Pothole"), ("Garbage", "Garbage"),
-                                          ("Traffic Signal", "Traffic Signal")])
+                                          ("Traffic Signal", "Traffic Signal"), ("Streetlight", "Streetlight"),
+                                          ("Fallen Tree", "Fallen Tree"), ("Drainage", "Drainage"),
+                                          ("Water Leakage_Supply", "Water Leakage/Supply"),
+                                          ("Electrical Hazard", "Electrical Hazard")])
 def test_image_prediction_returns_distribution(ai, folder, label):
     _need_image(ai)
     img, r = pick_test_image(ai, folder)
@@ -75,12 +78,25 @@ def test_real_modality_conflict_goes_to_review(ai):
     """A pothole description with a photo the CNN confidently reads as something
     else -> MODALITY_CONFLICT (real model outputs, not mocked)."""
     _need_image(ai)
-    img, r_img = pick_test_image(ai, "Road_Pothole", wrong=True)
-    if img is None:
-        pytest.skip("the image model made no confident mistake on pothole test images")
-    r = ai.classify("Huge pothole on the road in front of the school, a bike rider fell.", str(img))
-    assert r["text"]["category"] == "Road/Pothole"
-    assert r["fusion"].needs_review and r["fusion"].reason == "MODALITY_CONFLICT"
+    texts = {"Road_Pothole": "Huge pothole on the road in front of the school, a bike rider fell.",
+             "Garbage": "Garbage has not been collected for a week and it is stinking.",
+             "Streetlight": "The street lights on our road are not working at night.",
+             "Fallen Tree": "A big tree fell on the road after the storm.",
+             "Drainage": "The drain is blocked and dirty water is overflowing on the road.",
+             "Water Leakage_Supply": "The water pipeline burst and drinking water is being wasted.",
+             "Electrical Hazard": "Live electric wire is hanging from the pole near the school.",
+             "Traffic Signal": "The traffic signal at the junction is not working."}
+    for folder, text in texts.items():
+        img, r_img = pick_test_image(ai, folder, wrong=True)
+        if img is None:
+            continue
+        r = ai.classify(text, str(img))
+        if r["text"]["confidence"] < 0.7:
+            continue
+        assert r["text"]["category"] == folder.replace("_", "/")
+        assert r["fusion"].needs_review and r["fusion"].reason == "MODALITY_CONFLICT"
+        return
+    pytest.skip("the image model made no confident mistake on any test image")
 
 
 def test_dark_photo_from_dataset_falls_back_to_text(ai):
@@ -92,3 +108,52 @@ def test_dark_photo_from_dataset_falls_back_to_text(ai):
             assert r["fusion"].mode == "TEXT_ONLY_LOW_QUALITY" and r["fusion"].category == "Traffic Signal"
             return
     pytest.skip("no low-quality photo in the test split")
+
+
+# ---- v2 model: regression tests from real complaints typed into the app ----
+@pytest.mark.parametrize("text,expected", [
+    ("There is a footpath which is broken from the past 1 month", "Road/Pothole"),   # was 'Other'
+    ("A pothnole near buststand", "Road/Pothole"),                                     # typo, was 'Streetlight'
+    ("Its a huge pothole", "Road/Pothole"),
+    ("Fallen Tree blocking Road and damaged Three Parked Cares and disrupted the power supply", "Fallen Tree"),
+    ("There is Garbage Piled since 5 days near main road causing bad odour and trafiic congestion", "Garbage"),
+])
+def test_real_user_complaints(ai, text, expected):
+    assert ai.predict_text(text)["category"] == expected
+
+
+def test_spelling_correction_in_preprocessing():
+    assert clean_text("A pothnole near buststand").startswith("pothole")
+    assert "garbage" in clean_text("Garbge dump smells")
+    assert "potato" in clean_text("no potato in my kitchen")       # ordinary words are left alone
+
+
+def test_vague_complaint_is_other(ai):
+    r = ai.predict_text("Something is wrong on our street near the park, please send someone to check.")
+    assert r["category"] == "Other"
+
+
+def test_handwritten_v2_accuracy(ai):
+    """Unseen hand-written test set: guard against silent model regressions."""
+    import pandas as pd
+    from pathlib import Path
+    d = pd.read_csv(Path(__file__).resolve().parents[1] / "dataset" / "text" / "handwritten_complaints_v2.csv")
+    pred = [ai.predict_text(t)["category"] for t in d.complaint_text]
+    acc = sum(p == y for p, y in zip(pred, d.category)) / len(d)
+    assert acc >= 0.90, acc
+
+
+
+def test_image_model_covers_eight_categories(ai):
+    """v2: every civic category except 'Other' has an image class."""
+    _need_image(ai)
+    assert set(ai.image_classes) == set(CATEGORIES) - {"Other"}
+
+
+def test_fallen_tree_photo_fuses_with_text(ai):
+    _need_image(ai)
+    img, _ = pick_test_image(ai, "Fallen Tree")
+    if img is None:
+        pytest.skip("no correctly classified fallen-tree test photo")
+    r = ai.classify("A big tree fell on the road after the storm", str(img))
+    assert r["fusion"].mode == "FUSED" and r["fusion"].category == "Fallen Tree"

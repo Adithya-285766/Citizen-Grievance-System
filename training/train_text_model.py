@@ -22,7 +22,7 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GridSearchCV, GroupKFold
 from sklearn.naive_bayes import ComplementNB, MultinomialNB
-from sklearn.pipeline import Pipeline
+from sklearn.pipeline import FeatureUnion, Pipeline
 from sklearn.preprocessing import FunctionTransformer
 
 from common import (FIGS, MODELS, REPORTS, ROOT, SEED, metrics, plot_confusion,
@@ -47,6 +47,13 @@ def make_pipeline(clf):
 
 WORD = TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=2, max_df=0.9, sublinear_tf=True, max_features=20000)
 CHAR = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5), min_df=2, max_df=0.9, sublinear_tf=True, max_features=30000)
+# word + character n-grams together: words carry meaning, characters survive typos / unseen word forms
+UNION = FeatureUnion([
+    ("word", TfidfVectorizer(analyzer="word", ngram_range=(1, 2), min_df=2, max_df=0.9, sublinear_tf=True,
+                             max_features=20000)),
+    ("char", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 5), min_df=2, max_df=0.9, sublinear_tf=True,
+                             max_features=40000)),
+])
 
 
 def load():
@@ -56,7 +63,8 @@ def load():
     df = df[df["complaint_text"].str.len() > 0]
     df = df.drop_duplicates(subset=["complaint_text"])
     # split column is produced by generate_text_dataset.py (phrase/template-disjoint)
-    hw = pd.read_csv(DATA / "handwritten_complaints.csv")
+    # external test: hand-written set v2 (set v1 is now part of the training data)
+    hw = pd.read_csv(DATA / "handwritten_complaints_v2.csv")
     return df, hw
 
 
@@ -69,10 +77,10 @@ def main():
     gkf = GroupKFold(n_splits=5)
     candidates = {
         "logreg": (LogisticRegression(max_iter=3000, class_weight="balanced", random_state=SEED),
-                   {"clf__C": [0.1, 1, 10], "tfidf": [WORD, CHAR]}),
+                   {"clf__C": [1, 10, 30], "tfidf": [WORD, CHAR, UNION]}),
         "naive_bayes": (MultinomialNB(),
                         {"clf": [MultinomialNB(), ComplementNB()], "clf__alpha": [0.1, 0.5, 1.0],
-                         "tfidf": [WORD, CHAR]}),
+                         "tfidf": [WORD, CHAR, UNION]}),
     }
     results, fitted = {}, {}
     for name, (clf, grid) in candidates.items():

@@ -4,21 +4,28 @@
 {% block title %}Log in{% endblock %}
 {% block public %}
 <div class="auth-wrap">
-  <div class="card auth-card shadow-lg">
-    <div class="card-body p-4 p-md-5">
-      <a href="{{ url_for('main.index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Home</a>
-      <h3 class="fw-bold mt-3 mb-1">Welcome back</h3>
-      <p class="text-muted mb-4">Log in to submit and track complaints.</p>
-      {% include "partials/_flash.html" %}
-      <form method="post" novalidate>
-        {{ form.hidden_tag() }}
-        {{ field(form.email, placeholder="you@example.com") }}
-        {{ field(form.password) }}
-        <div class="form-check mb-3">{{ form.remember(class="form-check-input") }} {{ form.remember.label(class="form-check-label small") }}</div>
-        <button class="btn btn-teal w-100 py-2">Log in</button>
-      </form>
-      <p class="text-center small mt-3 mb-3">New citizen? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
-      <div class="demo-note"><i class="bi bi-info-circle me-1"></i><strong>Demo-only accounts</strong> are listed in README.md (citizen, officer, admin). Officer and admin accounts are created by an administrator.</div>
+  {% set side_title = "Welcome back." %}{% set side_text = "Log in to report a problem in your area or check how your earlier complaints are progressing." %}
+  {% include "partials/_auth_side.html" %}
+  <div class="auth-main">
+    <div class="w-100" style="max-width:440px">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{{ url_for('main.index') }}" class="text-decoration-none small"><i class="bi bi-arrow-left"></i> Home</a>
+        {% set lang_dark = false %}{% include "partials/_lang.html" %}
+      </div>
+      <div class="card auth-card"><div class="card-body p-4 p-md-5">
+        <h3 class="fw-bold mb-1">Log in</h3>
+        <p class="text-muted mb-4">Citizens, officers and administrators use the same login.</p>
+        {% include "partials/_flash.html" %}
+        <form method="post" novalidate data-loading="Signing you in...">
+          {{ form.hidden_tag() }}
+          {{ field(form.email, placeholder="you@example.com") }}
+          {{ field(form.password, placeholder="Your password") }}
+          <div class="form-check mb-3">{{ form.remember(class="form-check-input") }} {{ form.remember.label(class="form-check-label small") }}</div>
+          <button class="btn btn-teal w-100 py-2">Log in <i class="bi bi-arrow-right ms-1"></i></button>
+        </form>
+        <p class="text-center small mt-4 mb-3">New here? <a href="{{ url_for('auth.register') }}">Create a citizen account</a></p>
+        <div class="demo-note"><i class="bi bi-info-circle me-1"></i><strong>Demo accounts</strong> for the project review are listed in README.md (citizen, officer, admin).</div>
+      </div></div>
     </div>
   </div>
 </div>
